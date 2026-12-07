@@ -279,6 +279,64 @@
   .tag.lit { background: var(--tc); }
   .tag.myth { opacity: 0; }
   .tag.myth.lit { opacity: 1; background: linear-gradient(90deg, #ffe066, #ff9de2, #9ad1ff, #ffe066); background-size: 300% 100%; animation: stamp .45s cubic-bezier(.2, 1.8, .4, 1) both, shimmer 1.6s linear infinite; }
+  .numBox { text-align: right; }
+  #sTier { font-size: 10px; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; min-height: 13px; margin-top: 3px; text-shadow: 2px 2px 0 var(--ink); }
+  #cam { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(.3, .7, .3, 1); }
+  .wall.tense #cam { transform: scale(1.17); }
+  #tags { position: absolute; left: 0; right: 0; bottom: 0; }
+  #tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+  #tint.go { animation: tintGo .6s ease-out both; }
+  @keyframes tintGo { from { opacity: .5; } to { opacity: 0; } }
+  #vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s;
+    background: radial-gradient(ellipse 70% 60% at 50% 55%, transparent 30%, rgba(6, 2, 18, .9) 100%); }
+  .wall.tense #vignette { opacity: 1; }
+  .wall.tense #vignette.beat { animation: beat .45s ease-out; }
+  @keyframes beat { 0% { opacity: .4; } 100% { opacity: 1; } }
+  #meter { position: absolute; left: 9px; top: 18px; bottom: 18px; width: 8px; background: rgba(8, 4, 24, .75); z-index: 2;
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px rgba(246, 234, 210, .3); transition: box-shadow .3s; }
+  #meter::before { content: ""; position: absolute; inset: 0; background: var(--grad); opacity: .2; }
+  #meterFill { position: absolute; inset: 0; background: var(--grad); clip-path: inset(calc(100% - var(--p, 0%)) 0 0 0); }
+  #meterDot { position: absolute; left: 50%; bottom: var(--p, 0%); width: 12px; height: 12px; transform: translate(-50%, 50%) rotate(45deg);
+    border: 2px solid var(--ink); box-shadow: 0 0 10px rgba(255, 255, 255, .6); }
+  #meter em { position: absolute; left: -3px; right: -3px; height: 2px; background: var(--ink); transform: translateY(50%); }
+  #meter.over { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #ffe066, 0 0 22px #ffe066; }
+  #nextUp { position: absolute; top: 10px; left: 28px; right: 8px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .22em;
+    color: var(--cream); text-shadow: 2px 2px 0 var(--ink); opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 3; }
+  #nextUp.on { opacity: 1; transform: none; animation: nextPulse .9s ease-in-out infinite; }
+  @keyframes nextPulse { 50% { opacity: .55; } }
+  #nextUp b { margin-left: 6px; }
+  #nextUp small { font-size: 9px; letter-spacing: .1em; opacity: .85; margin-left: 6px; }
+  #gate { position: absolute; left: -6%; right: -6%; top: 20%; padding: 7px 0 6px; text-align: center; background: var(--tc); color: var(--ink); z-index: 3;
+    font-weight: 800; font-size: clamp(16px, 3.6vw, 22px); letter-spacing: .2em; box-shadow: 0 4px 0 var(--ink), 0 -4px 0 var(--ink);
+    pointer-events: none; opacity: 0; transform: skewY(-5deg) scaleY(0); }
+  #gate small { display: block; font-size: 9px; letter-spacing: .3em; margin-top: 2px; opacity: .75; }
+  #gate.go { animation: gate .8s cubic-bezier(.2, 1, .3, 1) both; }
+  @keyframes gate { 0% { opacity: 1; transform: skewY(-5deg) scaleY(0) translateX(30%); } 22% { transform: skewY(-5deg) scaleY(1.12) translateX(0); }
+    34% { transform: skewY(-5deg) scaleY(1); } 72% { opacity: 1; transform: skewY(-5deg) scaleY(1); } 100% { opacity: 0; transform: skewY(-5deg) scaleY(.2) translateX(-30%); } }
+  #reveal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 13%; pointer-events: none; opacity: 0; z-index: 4; }
+  #reveal.go { opacity: 1; }
+  #reveal .rays { position: absolute; left: 50%; top: 22%; width: 240%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0); opacity: 0;
+    -webkit-mask-image: radial-gradient(circle, #000 6%, transparent 55%); mask-image: radial-gradient(circle, #000 6%, transparent 55%); }
+  #reveal .rays i { position: absolute; inset: 0; border-radius: 50%; animation: spin 10s linear infinite;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--tc) 65%, transparent) 0deg 9deg, transparent 9deg 18deg); }
+  #reveal.myth .rays i { animation-duration: 5s; background: repeating-conic-gradient(#ffe066b0 0deg 8deg, transparent 8deg 15deg, #ff9de2b0 15deg 23deg,
+    transparent 23deg 30deg, #9ad1ffb0 30deg 38deg, transparent 38deg 45deg); }
+  #reveal.go.mid .rays, #reveal.go.high .rays, #reveal.go.myth .rays { animation: raysIn .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+  @keyframes raysIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #rvName { position: relative; max-width: 94%; text-align: center; font-size: clamp(30px, 8.5vw, 52px); font-weight: 800; letter-spacing: .06em;
+    line-height: 1.05; color: var(--tc); text-shadow: 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 4px 6px 0 var(--ink); }
+  #rvName span { display: inline-block; animation: slam .45s cubic-bezier(.2, 1.7, .4, 1) both; }
+  @keyframes slam { 0% { opacity: 0; transform: scale(3.4) translateY(-14px) rotate(-8deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+  #reveal.low #rvName { font-size: clamp(24px, 6vw, 36px); }
+  #reveal.miss #rvName { font-size: clamp(20px, 5vw, 30px); color: #ff6b7a; }
+  #reveal.myth #rvName span { animation: slam .45s cubic-bezier(.2, 1.7, .4, 1) both, rainbow 1.4s linear infinite; }
+  @keyframes rainbow { 0%, 100% { color: #ffe066; } 25% { color: #ff9de2; } 50% { color: #9ad1ff; } 75% { color: #7ee8b5; } }
+  #rvOdds { position: relative; margin-top: 10px; padding: 4px 10px; font-size: 12px; font-weight: 800; letter-spacing: .25em; color: var(--cream);
+    background: rgba(8, 4, 24, .85); border: 2px solid var(--tc); opacity: 0; }
+  #rvOdds.on { opacity: 1; }
+  #rvOdds.pop { opacity: 1; animation: gainPop .4s cubic-bezier(.2, 1.8, .4, 1); box-shadow: 0 0 16px var(--tc); }
+  #reveal.myth #rvOdds { border-color: #ffe066; }
   #sHint { text-align: center; margin-top: 10px; font-size: 10px; letter-spacing: .3em; color: var(--dim); text-shadow: 2px 2px 0 var(--ink); }
 
   /* "reduce motion" setting: keep the animations, just no screen shaking */
@@ -336,13 +394,16 @@
   <div id="stage" class="hidden">
     <div class="stageHead">
       <div><div class="label">How rare is…</div><div id="sAns"></div></div>
-      <div id="sNum">0</div>
+      <div class="numBox"><div id="sNum">0</div><div id="sTier"></div></div>
     </div>
     <div class="wall" id="wall">
-      <canvas id="wallCv"></canvas>
-      <div id="rope"></div>
-      <canvas id="guy"></canvas>
-      <canvas id="fxCv"></canvas>
+      <div id="cam"><canvas id="wallCv"></canvas><div id="tags"></div></div>
+      <div id="tint"></div>
+      <div id="vignette"></div>
+      <div id="meter"><i id="meterFill"></i><b id="meterDot"></b></div>
+      <div id="nextUp"></div>
+      <div id="gate"><span id="gateName"></span><small id="gateOdds"></small></div>
+      <div id="reveal"><div class="rays"><i></i></div><div id="rvName"></div><div id="rvOdds"></div></div>
     </div>
     <div id="sHint">CLICK OR PRESS ENTER TO SKIP</div>
   </div>
@@ -1044,264 +1105,368 @@ function submitAnswer(timeUp) {
 }
 
 // ===================== THE CLIMB (suspense reveal) =====================
-// A close-up cliff. The climber goes as high as your answer is rare (0-100).
-// Ledges mark the tiers, so you can watch him get past Common... Uncommon... Rare...
-// One ledge per tier (Basic is the ground, Legendary is the summit, Mythic is up in the sky).
-const LEDGES = TIERS.slice(1, 7).map((t, i) => ({ h: Math.min(100, t.min), name: t.name, odds: t.odds, color: t.color, cls: t.cls, id: i }));
+// A tall cliff seen through a moving camera. The climber goes as high as your answer is rare.
+// Every tier is a ledge he has to get over. Near the end everything slows down... then the big reveal.
+const LEDGES = TIERS.slice(1, 7).map((t, i) => ({ h: Math.min(100, t.min), name: t.name, odds: t.odds, color: t.color, id: i }));
 const SUMMIT_LEDGE = LEDGES[LEDGES.length - 1];
 const MYTHIC = TIERS[TIERS.length - 1];
-let MYTHIC_H = 105;   // set in drawWall: about 13 pixels above the summit
-const WALL_PX = 5, WALL_BOTTOM = 8, WALL_TOP = 32;
-let wallW = 0, wallH = 0, fxCtx = null, fxImg = null, fxBuf = null, fxRunning = false, lastGuyFrame = "";
-const stageParts = [];
+const MYTH_LEDGE = { name: MYTHIC.name, odds: MYTHIC.odds, color: MYTHIC.color, id: "myth" };
+const RAINBOW = ["#ffe066", "#ff9de2", "#9ad1ff", "#7ee8b5", "#ffffff"];
+const WALL_PX = 5, BASE_UP = 9;
+let viewW = 0, viewH = 0, worldW = 0, worldH = 0, SUMMIT_UP = 0, MYTHIC_H = 106, scaleY = 5;
+let worldCv = null, vctx = null, stageRunning = false, revealTimers = [];
+const stageParts = [], viewParts = [];
+const cam = { b: 0, ease: 0, shake: 0, snap: false };
+const gs = { h: 0, frame: "hang", wobble: 0, snap: -1, bob: 0 };   // the climber
 
 // Climber sprites, 12x16. h helmet, H shine, f face, e eyes, j jacket, J shade, p pants, k boots, r gloves
 const GUY = {
   A: [
-    ".r..........",
-    ".j..........",
-    ".j..hhhh....",
-    ".j.hhHhhh...",
-    ".j.hhhhhh...",
-    ".j.ffffff...",
-    ".j.feffef...",
-    ".jjffffff...",
-    "..jjjjjjjj..",
-    "...jjJJjjjr.",
-    "...jjjjjj...",
-    "...pppppp...",
-    "...pp..pp...",
-    "...pp..kkk..",
-    "..kkk.......",
-    "............"
+    ".r..........", ".j..........", ".j..hhhh....", ".j.hhHhhh...", ".j.hhhhhh...", ".j.ffffff...",
+    ".j.feffef...", ".jjffffff...", "..jjjjjjjj..", "...jjJJjjjr.", "...jjjjjj...", "...pppppp...",
+    "...pp..pp...", "...pp..kkk..", "..kkk.......", "............"
+  ],
+  reach: [
+    "..........r.", ".........j..", "....hhhhj...", "...hhHhhj...", "...hhhhhh...", "...ffffff...",
+    "...feffef...", "...ffffff...", "..jjjjjjj...", ".rjjjJJjj...", "...jjjjjj...", "...pppppp...",
+    "...pp..pp...", "...pp..pp...", "..kkk..kkk..", "............"
+  ],
+  mantle: [
+    "............", "............", "............", "....hhhh....", "...hhHhhh...", "...hhhhhh...",
+    "...ffffff...", "...feffef...", "r..ffffff..r", "jjjjjjjjjjjj", "...jjJJjj...", "...jjjjjj...",
+    "..pppppppp..", ".pp......pp.", ".kk......kk.", "............"
   ],
   hang: [
-    "..r......r..",
-    "..j......j..",
-    "..j.hhhh.j..",
-    "..jhhHhhhj..",
-    "..jhhhhhhj..",
-    "..jffffffj..",
-    "...feffef...",
-    "...ffffff...",
-    "...jjjjjj...",
-    "...jjJJjj...",
-    "...jjjjjj...",
-    "...pppppp...",
-    "...pp..pp...",
-    "...pp..pp...",
-    "..kkk..kkk..",
-    "............"
+    "..r......r..", "..j......j..", "..j.hhhh.j..", "..jhhHhhhj..", "..jhhhhhhj..", "..jffffffj..",
+    "...feffef...", "...ffffff...", "...jjjjjj...", "...jjJJjj...", "...jjjjjj...", "...pppppp...",
+    "...pp..pp...", "...pp..pp...", "..kkk..kkk..", "............"
   ],
   cheer: [
-    ".r........r.",
-    "..j......j..",
-    "..j.hhhh.j..",
-    "...jhHhhj...",
-    "...hhhhhh...",
-    "...ffffff...",
-    "...feffef...",
-    "...ffeeff...",
-    "...jjjjjj...",
-    "...jjJJjj...",
-    "...jjjjjj...",
-    "...pppppp...",
-    "...pp..pp...",
-    "...pp..pp...",
-    "..kkk..kkk..",
-    "............"
+    ".r........r.", "..j......j..", "..j.hhhh.j..", "...jhHhhj...", "...hhhhhh...", "...ffffff...",
+    "...feffef...", "...ffeeff...", "...jjjjjj...", "...jjJJjj...", "...jjjjjj...", "...pppppp...",
+    "...pp..pp...", "...pp..pp...", "..kkk..kkk..", "............"
   ],
   fall: [
-    "............",
-    "............",
-    "....hhhh....",
-    "...hhHhhh...",
-    "...hhhhhh...",
-    "...ffffff...",
-    "...feffef...",
-    "r..ffeeff..r",
-    "jjjjjjjjjjjj",
-    "...jjJJjj...",
-    "...jjjjjj...",
-    "...pppppp...",
-    "..pp....pp..",
-    ".kk......kk.",
-    "............",
-    "............"
+    "............", "............", "....hhhh....", "...hhHhhh...", "...hhhhhh...", "...ffffff...",
+    "...feffef...", "r..ffeeff..r", "jjjjjjjjjjjj", "...jjJJjj...", "...jjjjjj...", "...pppppp...",
+    "..pp....pp..", ".kk......kk.", "............", "............"
   ]
 };
 GUY.B = GUY.A.map((row) => [...row].reverse().join(""));
 const GUYCOL = { h: "#ff5d73", H: "#ffb3bd", f: "#ffd2a8", e: "#1a1030", j: "#ffc35a", J: "#d98a2b",
   p: "#2e2161", k: "#120a2a", r: "#f6ead2" };
-
-function drawGuy(name) {
-  const c = $("guy"), x = c.getContext("2d"), rows = GUY[name];
+const guyCache = {};
+function guySprite(name) {
+  if (guyCache[name]) return guyCache[name];
+  const c = document.createElement("canvas"), x = c.getContext("2d"), rows = GUY[name];
   c.width = 14; c.height = 18;
-  x.clearRect(0, 0, 14, 18);
   x.fillStyle = "#120a2a";   // dark outline so he pops off the rock
   rows.forEach((row, y) => [...row].forEach((v, xx) => { if (v !== ".") x.fillRect(xx, y, 3, 3); }));
   rows.forEach((row, y) => [...row].forEach((v, xx) => {
     if (v !== ".") { x.fillStyle = GUYCOL[v]; x.fillRect(xx + 1, y + 1, 1, 1); }
   }));
+  return (guyCache[name] = c);
 }
 
-const yPix = (h) => WALL_BOTTOM + (wallH - WALL_BOTTOM - WALL_TOP) * h / 100;   // height on the wall, from the bottom
-const routeX = (h) => Math.round(wallW * 0.4 + Math.sin(h * 0.3) * 2);
+const yPix = (h) => BASE_UP + (SUMMIT_UP - BASE_UP) * h / 100;   // world pixels up from the bottom
+const routeX = (h) => Math.round(worldW * 0.36 + Math.sin(h * 0.3) * 2);
+const edgeAt = (up) => Math.round(worldW * 0.72 + (noise1(up * 0.07) - 0.5) * 9 + (noise1(up * 0.29 + 7) - 0.5) * 4);
 const tierAt = (h) => { let t = TIERS[0]; for (const T of TIERS) if (Math.round(h) >= T.min) t = T; return t; };
 
-function drawWall() {
+// Sliding pitch, used for the tension riser and the camera swoop. Returns a function that stops it.
+function tone(f0, f1, dur, vol = 0.02, type = "triangle") {
+  if (muted) return () => {};
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.15, dur * 0.3));
+    g.gain.setValueAtTime(vol, t + dur * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
+    return () => {
+      try { const n = AC.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.06); o.stop(n + 0.08); } catch (e) {}
+    };
+  } catch (e) { return () => {}; }
+}
+
+// Paint the whole cliff once into a tall offscreen canvas. The camera then shows a window of it.
+function buildWorld() {
   const wall = $("wall");
-  wallW = Math.max(40, Math.round(wall.clientWidth / WALL_PX));
-  wallH = Math.max(50, Math.round(wall.clientHeight / WALL_PX));
-  const cvw = $("wallCv"), fx = $("fxCv");
-  cvw.width = fx.width = wallW; cvw.height = fx.height = wallH;
-  MYTHIC_H = 100 + 13 * 100 / (wallH - WALL_BOTTOM - WALL_TOP);
-  fxCtx = fx.getContext("2d"); fxImg = fxCtx.createImageData(wallW, wallH); fxBuf = new Uint32Array(fxImg.data.buffer);
-  const c = cvw.getContext("2d"), im = c.createImageData(wallW, wallH), b = new Uint32Array(im.data.buffer);
-  const ROCK = ["#3f2d6b", "#523e80", "#6a5494", "#8a70b0"].map(col);
-  const CRACK = col("#2a1d52"), HOLD = col("#e2d2f5"), GROUND = col("#1f1540"), GROUND2 = col("#2a1d52");
-  const top = yPix(100);
-  for (let r = 0; r < wallH; r++) {
-    const up = wallH - 1 - r;
-    for (let x = 0; x < wallW; x++) {
-      let cc;
-      if (up > top + 1) {
-        cc = SKY[Math.min(95, Math.max(0, Math.round(50 + (up - top) * 3 + BAYER[(x & 3) + ((r & 3) << 2)] * 4)))];
-        if (hash(x, up) < 0.02) cc = K.star;
-      } else if (up < WALL_BOTTOM - 2) {
-        cc = hash(x, up) < 0.15 ? GROUND2 : GROUND;
-      } else {
-        const n = noise1(x * 0.21 + up * 0.06 + 3) * 0.5 + noise1(up * 0.13 - x * 0.09 + 50) * 0.5
-          + (1 - x / wallW) * 0.45 - 0.2 + (hash(x >> 1, up >> 1) - 0.5) * 0.2;
-        cc = ROCK[Math.max(0, Math.min(3, Math.floor(n * 4)))];
-        if (hash(x >> 1, up) < 0.035) cc = CRACK;
-      }
-      b[r * wallW + x] = cc;
-    }
-  }
+  viewW = Math.max(40, Math.round(wall.clientWidth / WALL_PX));
+  viewH = Math.max(50, Math.round(wall.clientHeight / WALL_PX));
+  scaleY = wall.clientHeight / viewH;
+  worldW = viewW; worldH = Math.round(viewH * 3.7);
+  SUMMIT_UP = worldH - Math.round(viewH * 0.8);
+  MYTHIC_H = 100 + 24 * 100 / (SUMMIT_UP - BASE_UP);
+  const vc = $("wallCv"); vc.width = viewW; vc.height = viewH;
+  vctx = vc.getContext("2d"); vctx.imageSmoothingEnabled = false;
+  worldCv = document.createElement("canvas"); worldCv.width = worldW; worldCv.height = worldH;
+  const c = worldCv.getContext("2d"), im = c.createImageData(worldW, worldH), b = new Uint32Array(im.data.buffer);
   const setp = (x, up, cc) => {
     x = Math.round(x); up = Math.round(up);
-    const r = wallH - 1 - up;
-    if (x >= 0 && x < wallW && r >= 0 && r < wallH) b[r * wallW + x] = cc;
+    const r = worldH - 1 - up;
+    if (x >= 0 && x < worldW && r >= 0 && r < worldH) b[r * worldW + x] = cc;
   };
+  // sky: warm dusk at the bottom, night higher up, deep space above the summit
+  const STOPS = ["#ffb27a", "#f08a8c", "#b9629f", "#6a3f98", "#2d1f66", "#140c3c", "#07041a"];
+  const SKYC = [];
+  for (let i = 0; i < 128; i++) {
+    const t = i / 127 * (STOPS.length - 1), k = Math.min(STOPS.length - 2, Math.floor(t));
+    SKYC.push(mix(STOPS[k], STOPS[k + 1], t - k));
+  }
+  const ROCK = ["#3f2d6b", "#523e80", "#6a5494", "#8a70b0"].map(col);
+  const CRACK = col("#2a1d52"), HOLD = col("#e2d2f5"), SNOW = col("#f3ecff"), SNOW2 = col("#c9bde8");
+  const FAR = col("#5a3d8a"), FAR2 = col("#6f50a0"), FARSNOW = col("#e9d8f2"), CL = col("#ffe3e8"), CS = col("#d9a6c6");
+  const AUR = [col("#5effb0"), col("#7ee8d5"), col("#ff9de2")];
+  const GROUND = col("#1f1540"), GRASS = col("#2f6b5a"), GRASS2 = col("#3f8a6e");
+  const farTop = (x) => BASE_UP + viewH * 0.3 + noise1(x * 0.07 + 20) * viewH * 0.35 + noise1(x * 0.23) * 6;
+  const clouds = [];
+  for (let k = 0; k < 9; k++) clouds.push({ x: worldW * (0.6 + hash(k, 3) * 0.5), up: worldH * (0.2 + k * 0.07 + hash(k, 4) * 0.04),
+    w: 9 + hash(k, 5) * 12, h: 2.5 + hash(k, 6) * 2.5 });
+  for (let up = 0; up < worldH; up++) {
+    const r = worldH - 1 - up, edge = edgeAt(up), tt = up / worldH;
+    for (let x = 0; x < worldW; x++) {
+      const d = BAYER[(x & 3) + ((r & 3) << 2)];
+      let cc = SKYC[Math.max(0, Math.min(127, Math.round(tt * 127 + (d - 0.5) * 3)))];
+      if (tt > 0.4 && hash(x, up) < 0.004 + tt * 0.01) cc = hash(up, x) < 0.3 ? K.star : K.starDim;
+      if (up > SUMMIT_UP) {   // aurora above the summit
+        const a = Math.abs(up - (SUMMIT_UP + viewH * 0.3 + Math.sin(x * 0.11) * 5 + Math.sin(x * 0.037 + 2) * 4));
+        if (a < 3.5 && d < 0.42 - a * 0.11) cc = mix(["#3fae8a", "#4a9fae", "#b06a9f"][(x >> 4) % 3], "#140c3c", a / 5);
+      }
+      const ft = farTop(x);   // far mountains, seen past the edge of the cliff
+      if (up < ft) cc = up > ft - 3 && hash(x, 7) < 0.8 ? FARSNOW : (noise1(x * 0.3 + up * 0.1) > 0.55 ? FAR2 : FAR);
+      for (const cl of clouds) {
+        const dx = (x - cl.x) / cl.w, dy = (up - cl.up) / cl.h;
+        if (dx * dx + dy * dy < 1 + (hash(x, up) - 0.5) * 0.15) cc = dy > 0.1 ? CL : CS;
+      }
+      if (up >= BASE_UP - 3 && up <= SUMMIT_UP && x <= edge) {   // the cliff face
+        const n = noise1(x * 0.21 + up * 0.06 + 3) * 0.5 + noise1(up * 0.13 - x * 0.09 + 50) * 0.5
+          + (1 - x / worldW) * 0.35 - 0.2 + (hash(x >> 1, up >> 1) - 0.5) * 0.2;
+        cc = ROCK[Math.max(0, Math.min(3, Math.floor(n * 4)))];
+        if (hash(x >> 1, up) < 0.035) cc = CRACK;
+        if (x >= edge - 1) cc = mix("#ffb27a", "#b7a6ff", Math.min(1, up / SUMMIT_UP));   // rim light
+        else if (x >= edge - 3) cc = ROCK[3];
+        const snowy = (up - SUMMIT_UP * 0.55) / (SUMMIT_UP * 0.45);   // more snow higher up
+        if (snowy > 0 && noise1(x * 0.35 + up * 0.9) * noise1(up * 0.21 - x * 0.05 + 9) > 0.62 - snowy * 0.18) cc = d < 0.5 ? SNOW : SNOW2;
+      }
+      const peak = SUMMIT_UP + Math.max(0, 9 - Math.abs(x - worldW * 0.22) * 0.3);   // little peak on top
+      if (up > SUMMIT_UP && up <= peak) cc = up > peak - 3 ? SNOW : ROCK[2];
+      if (up < BASE_UP - 3) cc = up === BASE_UP - 4 ? (hash(x, 1) < 0.5 ? GRASS2 : GRASS) : GROUND;
+      b[r * worldW + x] = cc;
+    }
+  }
   // hand holds up the route
-  for (let h = 3; h < 99; h += 4.5) {
-    const up = yPix(h), x = routeX(h) + (Math.round(h / 4.5) % 2 ? -4 : 4);
+  for (let h = 2; h < 99; h += 4.2) {
+    const up = yPix(h), x = routeX(h) + (Math.round(h / 4.2) % 2 ? -4 : 4);
     setp(x, up, HOLD); setp(x + 1, up, HOLD); setp(x, up - 1, CRACK); setp(x + 1, up - 1, CRACK);
   }
-  // tier ledges, each with a colored lip
+  // one ledge per tier, with a glowing lip and crystals in the tier color
   for (const L of LEDGES) {
-    const up = Math.round(yPix(L.h)), len = L.h === 100 ? wallW : Math.round(wallW * (0.62 + hash(L.h, 1) * 0.14)), acc = col(L.color);
+    const up = Math.round(yPix(L.h)), e = edgeAt(up), len = L === SUMMIT_LEDGE ? worldW : e + 6;
+    const acc = col(L.color), glow = mix(L.color, "#ffffff", 0.55);
     for (let x = 0; x < len; x++) {
-      setp(x, up, acc); setp(x, up - 1, ROCK[3]); setp(x, up - 2, ROCK[1]); setp(x, up - 3, CRACK);
+      const out = x > e;
+      setp(x, up, acc); setp(x, up - 1, ROCK[3]);
+      if (!out || x < len - 2) setp(x, up - 2, ROCK[1]);
+      if (!out) setp(x, up - 3, CRACK);
+      if (hash(x, L.id + 40) < 0.12) { setp(x, up + 1, acc); if (hash(x, L.id + 41) < 0.5) setp(x, up + 2, glow); }
     }
   }
   // summit flag
-  const fp = routeX(100) + 6, tp = Math.round(yPix(100));
+  const fp = routeX(100) + 7, tp = Math.round(yPix(100));
   for (let i = 1; i <= 9; i++) setp(fp, tp + i, col("#1a1030"));
   for (let y = 0; y < 4; y++) for (let x = 1; x <= 6; x++) setp(fp + x, tp + 9 - y, x > 4 ? col("#d94a63") : col("#ff6b7a"));
+  // base camp tent
+  const tx = Math.round(worldW * 0.6);
+  for (let i = 0; i < 6; i++) for (let x = -i; x <= i; x++)
+    setp(tx + x, BASE_UP + 2 - i, x === 0 ? col("#1a1030") : x < 0 ? col("#ff6b7a") : col("#d94a63"));
   c.putImageData(im, 0, 0);
 
-  wall.querySelectorAll(".tag").forEach((t) => t.remove());
-  const base = document.createElement("div");
-  base.className = "tag base"; base.innerHTML = `Basic<small>${TIERS[0].odds}</small>`;
-  wall.appendChild(base);
+  // tier name tags ride along with the camera
+  const tags = $("tags");
+  tags.innerHTML = ""; tags.style.height = worldH * scaleY + "px";
   const addTag = (id, name, odds, color, h, extra = "") => {
     const t = document.createElement("div");
     t.className = "tag" + extra; t.innerHTML = `${name}<small>${odds}</small>`; t.id = "tag-" + id;
     t.style.setProperty("--tc", color);
-    t.style.bottom = (yPix(h) / wallH * 100) + "%";
-    wall.appendChild(t);
+    t.style.bottom = (yPix(h) * scaleY) + "px";
+    tags.appendChild(t);
   };
+  addTag("base", TIERS[0].name, TIERS[0].odds, TIERS[0].color, 0, " base");
   for (const L of LEDGES) addTag(L.id, L.name, L.odds, L.color, L.h);
   addTag("myth", MYTHIC.name, MYTHIC.odds, MYTHIC.color, MYTHIC_H, " myth");
+
+  // the rarity meter on the left
+  const m = $("meter");
+  const stops = TIERS.slice(0, 7).map((t, i) => `${t.color} ${i ? t.min : 0}% ${i < 6 ? TIERS[i + 1].min : 100}%`).join(",");
+  m.style.setProperty("--grad", `linear-gradient(to top, ${stops})`);
+  m.querySelectorAll("em").forEach((e) => e.remove());
+  for (const L of LEDGES) { const e = document.createElement("em"); e.style.bottom = L.h + "%"; m.appendChild(e); }
 }
 
-function placeGuy(h, frame, wobble = 0) {
-  if (frame !== lastGuyFrame) { drawGuy(frame); lastGuyFrame = frame; }
-  const bottom = (yPix(h) - 2.5) / wallH * 100, left = (routeX(h) + 0.5 + wobble) / wallW * 100;
-  const g = $("guy"), rope = $("rope");
-  g.style.bottom = bottom + "%"; g.style.left = left + "%";
-  rope.style.height = Math.max(0, bottom) + "%"; rope.style.left = left + "%";
+function setMeter(h, color) {
+  const m = $("meter");
+  m.style.setProperty("--p", Math.max(0, Math.min(100, h)) + "%");
+  $("meterDot").style.background = color;
+  m.classList.toggle("over", h > 100.5);
 }
 
-function stageBurst(kind, n, h, power = 1.4) {
-  const cs = PCOL[kind].map(col), x = routeX(h), y = wallH - 1 - yPix(h) - 8;
-  for (let i = 0; i < n; i++) {
+// ---------- particles: world ones scroll with the cliff, view ones (confetti, speed lines) stay on screen ----------
+function spark(x, up, n, colors, power = 1.2, g = 0.05, life = 40) {
+  for (let i = 0; i < n && stageParts.length < 700; i++) {
     const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random()) * power;
-    stageParts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.5, life: 30 + Math.random() * 35,
-      c: cs[i % cs.length], big: Math.random() < 0.3 });
+    stageParts.push({ x, y: worldH - 1 - up, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.5, g,
+      life: life * (0.6 + Math.random() * 0.8), c: colors[i % colors.length], s: Math.random() < 0.3 ? 2 : 1 });
   }
 }
-function fxStep() {
-  if (screen !== "climb" && !stageParts.length) { fxRunning = false; return; }
-  if (fxBuf) {
-    fxBuf.fill(0);
-    for (let i = stageParts.length - 1; i >= 0; i--) {
-      const p = stageParts[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life--;
-      if (p.life <= 0) { stageParts.splice(i, 1); continue; }
-      const pts = p.big && p.life > 15 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[0, 0]];
-      for (const [dx, dy] of pts) {
-        const x = Math.round(p.x) + dx, y = Math.round(p.y) + dy;
-        if (x >= 0 && y >= 0 && x < wallW && y < wallH) fxBuf[y * wallW + x] = p.c;
-      }
-    }
-    fxCtx.putImageData(fxImg, 0, 0);
+function confetti(n, colors) {
+  for (let i = 0; i < n && viewParts.length < 400; i++)
+    viewParts.push({ kind: "conf", x: Math.random() * viewW, y: -Math.random() * viewH * 0.7, vx: (Math.random() - 0.5) * 0.3,
+      vy: 0.3 + Math.random() * 0.45, life: 320, c: pick(colors), ph: Math.random() * 6 });
+}
+function speedLine(speed) {
+  viewParts.push({ kind: "line", x: Math.floor(Math.random() * viewW), y: -6, vx: 0, vy: 2 + speed * 45,
+    len: 3 + Math.floor(Math.random() * 5), life: 80, c: "rgba(246,234,210,.22)" });
+}
+const chalk = (h) => spark(routeX(h) + (Math.random() < 0.5 ? -4 : 4), yPix(h) + 14, 3, ["#ffffff", "#e2d2f5"], 0.35, 0.01, 22);
+
+function drawStage(now) {
+  const gUp = yPix(gs.h);
+  const target = Math.max(0, Math.min(worldH - viewH, gUp - viewH * 0.42));
+  if (cam.snap) { cam.b = target; cam.snap = false; } else cam.b += (target - cam.b) * cam.ease;
+  let sx = 0, sy = 0;
+  if (cam.shake > 0.15) {
+    if (!reduceMotion) { sx = Math.round((Math.random() - 0.5) * cam.shake); sy = Math.round((Math.random() - 0.5) * cam.shake); }
+    cam.shake *= 0.87;
+  } else cam.shake = 0;
+  const camB = Math.round(cam.b), top = worldH - viewH - camB;
+  const Y = (up) => Math.round(worldH - 1 - up - top) + sy;   // world height -> row on screen
+  vctx.clearRect(0, 0, viewW, viewH);
+  vctx.drawImage(worldCv, sx, -top + sy);
+  $("tags").style.transform = `translate(${sx * scaleY}px, ${(camB + sy) * scaleY}px)`;
+
+  // rope from base camp to his harness (or snapped and dangling)
+  const gx = routeX(gs.h) + gs.wobble + sx, bx = routeX(0) + sx;
+  const ropeTop = gs.snap >= 0 ? gs.snap : gUp + 7 + gs.bob;
+  vctx.fillStyle = "rgba(246,234,210,.6)";
+  for (let up = BASE_UP - 3; up < ropeTop; up++) {
+    if ((up >> 1) & 1) continue;
+    const k = (up - BASE_UP + 3) / Math.max(1, ropeTop - BASE_UP + 3);
+    let x = gs.snap >= 0 ? bx + (routeX(13) - routeX(0)) * k : bx + (gx - bx) * k;
+    if (gs.snap >= 0 && ropeTop - up < 7) x += Math.sin(now / 90 + up) * (1 - (ropeTop - up) / 7) * 2;
+    vctx.fillRect(Math.round(x), Y(up), 1, 1);
   }
-  requestAnimationFrame(fxStep);
+  // the climber
+  if (gs.glow) {
+    vctx.fillStyle = "rgba(255,224,102,.18)";
+    vctx.fillRect(Math.round(gx) - 9, Y(gUp + gs.bob + 17), 18, 21);
+  }
+  vctx.drawImage(guySprite(gs.frame), Math.round(gx - 7), Y(gUp - 2 + gs.bob) - 17);
+
+  for (let i = stageParts.length - 1; i >= 0; i--) {
+    const p = stageParts[i];
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.98; p.life--;
+    if (p.life <= 0) { stageParts.splice(i, 1); continue; }
+    vctx.fillStyle = p.c;
+    vctx.fillRect(Math.round(p.x) + sx, Math.round(p.y - top) + sy, p.life > 12 ? p.s : 1, p.life > 12 ? p.s : 1);
+  }
+  for (let i = viewParts.length - 1; i >= 0; i--) {
+    const p = viewParts[i];
+    p.y += p.vy; p.life--;
+    if (p.kind === "conf") { p.ph += 0.15; p.x += p.vx + Math.sin(p.ph) * 0.25; }
+    if (p.life <= 0 || p.y > viewH + 6) { viewParts.splice(i, 1); continue; }
+    vctx.fillStyle = p.c;
+    if (p.kind === "line") vctx.fillRect(p.x, Math.round(p.y), 1, p.len);
+    else vctx.fillRect(Math.round(p.x), Math.round(p.y), Math.sin(p.ph) > 0 ? 2 : 1, 1);
+  }
+  $("cam").style.transformOrigin = `${gx / viewW * 100}% ${(Y(gUp + 8) / viewH) * 100}%`;
 }
 
-function litTag(L, quiet) {
-  const t = $("tag-" + L.id);
-  if (!t || t.classList.contains("lit")) return;
-  t.classList.add("lit");
-  if (quiet) return;
-  const i = L.id === "myth" ? LEDGES.length : L.id;
-  beep(523 * Math.pow(1.19, i), 0.09, "square", 0.035); beep(784 * Math.pow(1.19, i), 0.14, "square", 0.035, 0.08);
-  stageBurst(L.cls, 18, L.h, 1.2);
-  restart($("sNum"), "tick");
+function stageFrame(now) {
+  if (screen !== "climb") { stageRunning = false; return; }
+  if (climb) climb.update(now);
+  drawStage(now);
+  requestAnimationFrame(stageFrame);
 }
 
-// Plan the climb: steady up to each ledge, a grab-pause, mantle over... then a slow, tense final stretch.
+// Passing a tier: the tag lights up, a banner zips across, sparks fly off the ledge
+function passGate(L) {
+  const tag = $("tag-" + L.id);
+  if (tag) tag.classList.add("lit");
+  const i = L.id === "myth" ? 7 : L.id;
+  [0, 4, 7, 12].forEach((s, n) => beep(392 * Math.pow(2, (i * 2 + s) / 12), 0.08, "square", 0.03, n * 0.04));
+  $("gateName").textContent = "✓ " + L.name.toUpperCase(); $("gateOdds").textContent = L.odds;
+  const g = $("gate"); g.style.setProperty("--tc", L.color); restart(g, "go");
+  const tint = $("tint"); tint.style.background = L.color; restart(tint, "go");
+  if (L.id !== "myth") {
+    const up = yPix(L.h), e = L === SUMMIT_LEDGE ? worldW : edgeAt(Math.round(up)) + 6;
+    for (let x = 0; x < e; x += 2) if (Math.random() < 0.55) spark(x, up + 1, 1, [L.color, "#ffffff"], 0.7, 0.04, 26);
+  }
+  spark(routeX(gs.h), yPix(gs.h) + 8, 16, [L.color, "#ffffff"], 1.3);
+  cam.shake = Math.max(cam.shake, 1.6);
+}
+
+// Plan the climb as segments: quick and punchy through the tiers he clears, then slow and tense at the end.
 function buildPath(r) {
   const segs = [], S = (to, dur, pose, ease = "inout", extra = {}) => segs.push({ to, dur, pose, ease, ...extra });
+  const slip = () => {
+    chalk(gs.h); chalk(gs.h);
+    spark(routeX(gs.h), yPix(gs.h) + 12, 5, ["#8a70b0", "#6a5494"], 0.4, 0.08, 40);
+    beep(330, 0.12, "triangle", 0.04);
+  };
   if (r.cls === "miss") {
-    S(11, 1000, "climb");
-    S(11, 450, "hang", "inout", { wobble: true, fn: () => beep(330, 0.12, "triangle", 0.04) });
-    S(0, 420, "fall", "in", { fn: () => beep(90, 0.25, "sawtooth", 0.04) });
+    S(10, 1000, "climb");
+    S(13, 600, "reach", "out", { tense: "hold" });
+    S(13, 700, "reach", "inout", { wobble: true, tense: "hold", fn: slip });
+    S(13, 150, "fall", "inout", { start: () => {
+      gs.snap = yPix(13) + 6;
+      beep(1500, 0.04, "square", 0.04); beep(90, 0.25, "sawtooth", 0.04, 0.05);
+    } });
+    S(0, 480, "fall", "in", { fn: () => {
+      spark(routeX(0), BASE_UP, 24, ["#8a70b0", "#cfd3e0", "#6a5494"], 1.1);
+      cam.shake = 4; beep(70, 0.3, "sawtooth", 0.05);
+    } });
     return segs;
   }
   const t = Math.min(100, r.score);
   let cur = 0;
-  for (const L of LEDGES) {
-    if (L.h >= 100 || L.h > t) break;
-    if (L.h - 3 > cur) S(L.h - 3, (L.h - 3 - cur) * 12 + 150, "climb");
-    S(L.h - 3, 180, "hang");
-    cur = Math.min(t, L.h + 3);
-    S(cur, 260, "climb", "out", { fn: () => litTag(L) });
-  }
-  const next = LEDGES.find((L) => L.h > t);
-  if (r.score > 100) {
-    // MYTHIC: over the summit... and he keeps going, up into the sky
-    S(100, (100 - cur) * 40 + 500, "climb", "out", { fn: () => litTag(SUMMIT_LEDGE) });
-    S(100, 500, "hang", "inout", { wobble: true });
-    S(MYTHIC_H, 1100, "cheer", "out", { fn: () => { litTag({ id: "myth", cls: "rare", h: MYTHIC_H }); stageBurst("rare", 50, MYTHIC_H, 1.8); } });
-    S(MYTHIC_H, 380, "cheer");
-    return segs;
-  }
-  if (t > cur) {
-    if (next && next.h - t <= 6) {
-      // so close to the next tier! reach for it, wobble... and slide back
-      const reach = Math.max(t + 0.5, next.h - 1.2);
-      S(reach, (reach - cur) * 40 + 600, "climb");
-      S(reach, 560, "hang", "inout", { wobble: true });
-      S(t, 420, "hang", "out");
-    } else {
-      S(t, (t - cur) * 40 + 500, "climb", "out");
+  LEDGES.filter((L) => L.h <= t && L.h < 100).forEach((L, n) => {
+    const fast = 1 - n * 0.08;   // speeds up as he gets going
+    if (L.h - 3 > cur) S(L.h - 3, ((L.h - 3 - cur) * 10 + 160) * fast, "climb");
+    S(L.h - 3, 110, "reach");
+    const over = Math.min(t, L.h + 3);
+    S(over, 210, "mantle", "out", { fn: () => passGate(L) });
+    S(over, 150, "mantle");   // a beat on the ledge
+    cur = over;
+  });
+  if (r.score >= 100) {
+    // the last stretch to the summit: slow... slower...
+    S(98.6, (98.6 - cur) * 30 + 900, "climb", "inout", { tense: SUMMIT_LEDGE });
+    S(98.6, 650, "reach", "inout", { wobble: true, tense: SUMMIT_LEDGE });
+    S(100, 330, "mantle", "out", { fn: () => passGate(SUMMIT_LEDGE) });
+    if (r.score > 100) {
+      // ...and then the ground starts to shake and he LIFTS OFF
+      S(100, 800, "cheer", "inout", { start: () => {
+        tone(70, 40, 0.8, 0.05, "sawtooth"); cam.shake = 3;
+        $("nextUp").innerHTML = "WAIT… <b style='color:#ffe066'>WHAT?!</b>"; restart($("nextUp"), "on");
+      } });
+      S(MYTHIC_H, 1300, "cheer", "out", { trail: true, start: () => { gs.glow = true; tone(300, 1700, 1.3, 0.03, "triangle"); },
+        fn: () => passGate(MYTH_LEDGE) });
+    }
+  } else if (t > cur) {
+    const next = LEDGES.find((L) => L.h > t);
+    S(t, (t - cur) * 32 + 700, "climb", "inout", { tense: next });
+    if (next.h - t <= 6) {
+      // so close to the next tier! fingertips on the ledge... and he slides back
+      S(next.h - 1.2, 420, "reach", "out", { tense: next });
+      S(next.h - 1.2, 650, "reach", "inout", { wobble: true, tense: next, fn: slip });
+      S(t, 450, "hang", "out", { start: () => {
+        $("nextUp").innerHTML = "<b style='color:#ff6b7a'>SO CLOSE!</b>"; restart($("nextUp"), "on");
+        beep(220, 0.2, "sawtooth", 0.03);
+      } });
     }
   }
-  S(t, 420, "hang");   // a breath before the verdict
+  S(r.score > 100 ? MYTHIC_H : t, 420, r.score > 100 ? "cheer" : "hang", "inout", { freeze: true });   // silence before the verdict
   return segs;
 }
 
@@ -1311,87 +1476,190 @@ const EASE = {
   in: (k) => k * k * k
 };
 
+// The big reveal over the cliff: the tier name slams in, the odds spin up like a slot machine
+function reveal(r) {
+  const t = r.tier, ti = tierIndex(t), miss = r.cls === "miss";
+  const lvl = miss ? "miss" : t === MYTHIC ? "myth" : ti >= 5 ? "high" : ti >= 3 ? "mid" : "low";
+  const rv = $("reveal"), nm = $("rvName"), od = $("rvOdds");
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  rv.className = ""; void rv.offsetWidth;
+  rv.style.setProperty("--tc", t.color);
+  rv.classList.add("go", lvl);
+  const text = miss ? "NOT ON THE LIST" : t.name.toUpperCase();
+  nm.innerHTML = "";
+  [...text].forEach((ch, n) => {
+    const s = document.createElement("span");
+    s.textContent = ch === " " ? " " : ch; s.style.animationDelay = (n * 50) + "ms";
+    nm.appendChild(s);
+    if (ch !== " ") beep(miss ? 160 - n * 4 : 240 + n * 30 + ti * 45, 0.05, "square", 0.02, n * 0.05);
+  });
+  od.className = ""; od.textContent = "";
+  const after = text.length * 50 + 220;
+  if (miss) {
+    revealTimers.push(setTimeout(() => { od.textContent = "0 / 100 · NO CLIMB"; od.className = "on"; }, after));
+  } else {
+    TIERS.slice(0, ti + 1).forEach((x, n, all) => revealTimers.push(setTimeout(() => {
+      od.textContent = x.odds.toUpperCase();
+      od.className = "on";
+      beep(420 + n * 110, 0.04, "square", 0.02);
+      if (n === all.length - 1) { restart(od, "pop"); if (ti >= 3) beep(1568, 0.16, "square", 0.03, 0.05); }
+    }, after + n * 105)));
+  }
+  const gx = routeX(gs.h), gUp = yPix(gs.h) + 8, pal = lvl === "myth" ? RAINBOW : [t.color, "#ffffff", t.color];
+  const tint = $("tint");
+  tint.style.background = lvl === "myth" ? "#ffffff" : miss ? "#ff6b7a" : t.color; restart(tint, "go");
+  if (miss) {
+    spark(routeX(0), BASE_UP + 2, 14, ["#8a70b0", "#cfd3e0"], 0.9);
+    return 1800;
+  }
+  if (lvl === "low") { spark(gx, gUp, 16, pal, 1); return 1900; }
+  if (lvl === "mid") {
+    spark(gx, gUp, 45, pal, 1.6); confetti(45, pal); cam.shake = 2.5;
+    return 2400;
+  }
+  spark(gx, gUp, 80, pal, 2.1); confetti(lvl === "myth" ? 220 : 120, lvl === "myth" ? RAINBOW : [t.color, "#ffffff", "#ffe066", "#ff9de2"]);
+  cam.shake = lvl === "myth" ? 6 : 4;
+  revealTimers.push(setTimeout(() => spark(gx, gUp, 40, pal, 1.5), 260));
+  if (lvl === "myth") {
+    for (let k = 0; k < 6; k++) revealTimers.push(setTimeout(() => {
+      spark(worldW * (0.15 + Math.random() * 0.7), gUp + 6 + Math.random() * 16, 36, [pick(RAINBOW), "#ffffff"], 1.3, 0.03, 50);
+      beep(200 + Math.random() * 200, 0.2, "triangle", 0.035);
+    }, 350 + k * 330));
+    return 3600;
+  }
+  return 2900;
+}
+
 let climb = null;
 function startClimb(r) {
+  if (climb && climb.timers) climb.timers.forEach(clearTimeout);
   setScreen("climb");
   restart($("stage"), "enter");
   letters($("sAns"), r.name, 30);
-  drawWall();
+  buildWorld();
+  const wall = $("wall");
+  wall.classList.remove("tense");
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  $("reveal").className = ""; $("gate").className = ""; $("tint").className = "";
   $("sNum").textContent = "0"; $("sNum").className = ""; $("sNum").style.color = "";
-  $("wall").classList.remove("shake");
-  $("guy").classList.remove("jump");
-  lastGuyFrame = "";
-  placeGuy(0, "hang");
-  if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxStep); }
+  $("sTier").textContent = " ";
+  setMeter(0, TIERS[0].color);
+  stageParts.length = 0; viewParts.length = 0;
+  Object.assign(gs, { h: 0, frame: "hang", wobble: 0, snap: -1, bob: 0, glow: false });
+  // the shot opens on the top of the cliff (where you COULD get to), then swoops down to him
+  cam.b = worldH - viewH; cam.ease = 0; cam.shake = 0; cam.snap = false;
+  $("nextUp").innerHTML = "HOW HIGH CAN HE GO?"; restart($("nextUp"), "on");
 
   const segs = buildPath(r), timers = [];
   const final = r.cls === "miss" ? 0 : r.score > 100 ? MYTHIC_H : r.score;
-  let i = 0, from = 0, raf = 0, segStart = 0, lastTick = 0;
+  let i = 0, from = 0, segStart = 0, lastTick = 0, lastFrame = "", lastBeat = 0, prevNow = 0;
+  let tenseOn = false, tenseStart = 0, tenseDur = 1, stopRiser = null;
+  const me = { phase: "intro", timers };
+
+  const showHeight = (h) => {
+    const t = h > 100.5 ? MYTHIC : tierAt(h);
+    $("sNum").textContent = h > 100.5 ? "100+" : Math.round(h);
+    $("sNum").style.color = t.color;
+    setMeter(h, t.color);
+    if (h >= 1 && $("sTier").textContent !== t.name) { $("sTier").textContent = t.name; $("sTier").style.color = t.color; }
+  };
+  const calm = () => {
+    tenseOn = false; wall.classList.remove("tense"); $("nextUp").classList.remove("on");
+    if (stopRiser) { stopRiser(); stopRiser = null; }
+  };
+  const setTense = (next) => {
+    if (next && !tenseOn) {
+      tenseOn = true; tenseStart = performance.now(); tenseDur = 0;
+      for (let j = i; j < segs.length && segs[j].tense; j++) tenseDur += segs[j].dur;
+      wall.classList.add("tense");
+      $("nextUp").innerHTML = next === "hold" ? "HOLD ON…" :
+        `NEXT <b style="color:${next.color}">${next.name.toUpperCase()}</b><small>${next.odds}</small>`;
+      restart($("nextUp"), "on");
+      stopRiser = tone(150, 560, tenseDur / 1000, 0.022, "triangle");
+    } else if (!next && tenseOn) calm();
+  };
+  const heartbeat = () => {
+    beep(82, 0.1, "triangle", 0.14); beep(66, 0.12, "triangle", 0.12, 0.13);
+    restart($("vignette"), "beat");
+  };
 
   const land = (fast) => {
-    climb.phase = "landed";
-    const pose = { rare: "cheer", unc: "cheer", com: "hang", super: "hang", miss: "fall" }[r.cls];
-    placeGuy(final, pose);
+    me.phase = "landed";
+    calm();
+    cam.ease = 0.08;
+    if (fast) {
+      cam.snap = true;
+      LEDGES.filter((L) => L.h <= Math.min(100, final)).forEach((L) => $("tag-" + L.id).classList.add("lit"));
+      if (r.score > 100) { $("tag-myth").classList.add("lit"); gs.glow = true; }
+      if (r.cls === "miss") gs.snap = yPix(13) + 6;
+    }
+    gs.h = final; gs.wobble = 0;
+    gs.frame = r.cls === "miss" ? "fall" : tierIndex(r.tier) >= 3 ? "cheer" : "hang";
+    $("nextUp").classList.remove("on");
     $("sNum").textContent = r.cls === "miss" ? "✕" : scoreText(r.score);
     $("sNum").className = r.cls === "miss" ? "t-miss" : "";
     $("sNum").style.color = r.cls === "miss" ? "" : r.tier.color;
-    if (r.score >= 100) litTag(SUMMIT_LEDGE, fast);
-    if (r.score > 100) litTag({ id: "myth", cls: "rare", h: MYTHIC_H }, fast);
-    if (r.cls === "rare") {
-      $("guy").classList.add("jump");
-      stageBurst("rare", 60, final, 2);
-      timers.push(setTimeout(() => stageBurst("rare", 30, final, 1.4), 250));
-    } else if (r.cls === "unc") {
-      $("guy").classList.add("jump");
-      stageBurst("unc", 30, final, 1.5);
-    } else if (r.cls === "miss") {
-      restart($("wall"), "shake");
-      stageBurst("super", 16, 0, 0.9);
-    }
+    restart($("sNum"), "tick");
+    $("sTier").textContent = r.tier.name; $("sTier").style.color = r.tier.color;
+    setMeter(r.cls === "miss" ? 0 : final, r.tier.color);
+    const wait = reveal(r);
     impactEffects(r);
-    if (fast) showCard(r);
-    else timers.push(setTimeout(() => showCard(r), r.cls === "rare" ? 1700 : 1200));
+    timers.push(setTimeout(() => showCard(r), wait));
   };
 
-  climb = {
-    phase: "climbing",
-    skip() {   // Enter or a click: jump straight to the result
-      if (this.phase === "climbing") {
-        cancelAnimationFrame(raf);
-        timers.forEach(clearTimeout); timers.length = 0;
-        LEDGES.filter((L) => L.h <= final && L.h < 100).forEach((L) => litTag(L, true));
-        land(true);
-      } else if (this.phase === "landed") {
-        timers.forEach(clearTimeout);
-        showCard(r);
-      }
+  me.update = (now) => {
+    if (me.phase === "landed" || me.phase === "card") {   // victory idle: bounce, or float for Mythic
+      const ti = tierIndex(r.tier);
+      if (r.score > 100) {
+        gs.bob = Math.sin(now / 380) * 2;
+        if (Math.random() < 0.4) spark(routeX(gs.h) + (Math.random() - 0.5) * 12, yPix(gs.h) + Math.random() * 16, 1, RAINBOW, 0.3, 0.004, 40);
+      } else gs.bob = ti >= 4 ? Math.abs(Math.sin(now / 160)) * 3 : 0;
+      return;
     }
-  };
-
-  const step = (now) => {
-    if (climb.phase !== "climbing") return;
-    if (!segStart) segStart = now;
-    const sg = segs[i], k = Math.min(1, (now - segStart) / sg.dur);
-    const h = from + (sg.to - from) * EASE[sg.ease](k);
+    if (me.phase !== "climbing") return;
+    const sg = segs[i];
+    if (!segStart) {
+      segStart = now;
+      if (sg.freeze) { calm(); }
+      else setTense(sg.tense || null);
+      if (sg.start) sg.start();
+    }
+    const k = Math.min(1, (now - segStart) / sg.dur), h = from + (sg.to - from) * EASE[sg.ease](k);
     const frame = sg.pose === "climb" ? (Math.floor(h / 2.2) % 2 ? "A" : "B") : sg.pose;
-    placeGuy(h, frame, sg.wobble ? Math.sin(now / 45) * 1.2 : 0);
-    if (r.cls !== "miss" || sg.pose === "climb") {
-      $("sNum").textContent = h > 100.5 ? "100+" : Math.round(h);
-      $("sNum").className = "";
-      $("sNum").style.color = h > 100.5 ? MYTHIC.color : tierAt(h).color;
-    }
-    // drumroll: faster and higher the further up he gets
-    if (sg.pose === "climb" && now - lastTick > Math.max(48, 100 - h * 0.5)) {
+    if (frame !== lastFrame) { if (frame === "A" || frame === "B") chalk(h); lastFrame = frame; }
+    const dt = Math.max(1, now - (prevNow || now - 16)), speed = Math.abs(h - gs.h) / dt;
+    prevNow = now;
+    gs.h = h; gs.frame = frame; gs.wobble = sg.wobble ? Math.sin(now / 45) * 1.2 : 0;
+    if (speed > 0.02 && Math.random() < speed * 14) speedLine(speed);
+    if (sg.trail && Math.random() < 0.8) spark(routeX(h) + (Math.random() - 0.5) * 6, yPix(h), 2, RAINBOW, 0.5, 0.03, 30);
+    if (sg.pose !== "fall") showHeight(h);
+    if (sg.pose === "climb" && now - lastTick > Math.max(45, 100 - h * 0.55)) {   // drumroll
       lastTick = now; beep(110 + h * 5, 0.03, "square", 0.018);
+    }
+    if (tenseOn) {
+      const gap = 640 - 340 * Math.min(1, (now - tenseStart) / tenseDur);
+      if (now - lastBeat > gap) { lastBeat = now; heartbeat(); }
     }
     if (k >= 1) {
       if (sg.fn) sg.fn();
-      from = sg.to; i++; segStart = now;
-      if (i >= segs.length) return land(false);
+      from = sg.to; i++; segStart = 0;
+      if (i >= segs.length) land(false);
     }
-    raf = requestAnimationFrame(step);
   };
-  timers.push(setTimeout(() => { raf = requestAnimationFrame(step); }, 450));
+  me.skip = () => {   // Enter or a click: jump straight to the result, then to the card
+    if (me.phase === "intro" || me.phase === "climbing") {
+      timers.forEach(clearTimeout); timers.length = 0;
+      land(true);
+    } else if (me.phase === "landed") {
+      timers.forEach(clearTimeout);
+      showCard(r);
+    }
+  };
+  climb = me;
+
+  timers.push(setTimeout(() => { cam.ease = 0.075; tone(900, 140, 0.55, 0.018, "triangle"); }, 450));
+  timers.push(setTimeout(() => { if (me.phase === "intro") { me.phase = "climbing"; $("nextUp").classList.remove("on"); } }, 1300));
+  if (!stageRunning) { stageRunning = true; requestAnimationFrame(stageFrame); }
 }
 
 // Big effects when he lands: sound, flash, splash text, sparks on the mountain, meters added
@@ -1412,18 +1680,18 @@ function impactEffects(r) {
 
   const ti = tierIndex(r.tier), brag = ti >= 3 ? r.tier.name.toUpperCase() + "! " + r.tier.odds.toUpperCase() : null;
   if (r.tier === MYTHIC) {
-    flash("rgba(255,224,102,.75)"); splash("MYTHIC!! 1 IN A ZILLION", "rare", MYTHIC.color);
+    flash("rgba(255,224,102,.75)");
     if (!reduceMotion) restart(cv, "quake");
     burst("rare", 110, undefined, undefined, 2.6);
     for (let k = 0; k < 4; k++) setTimeout(firework, 150 + k * 260);
   } else if (cls === "miss") {
-    flash("rgba(255,107,122,.35)"); splash(pick(SPLASH.miss), "miss");
+    flash("rgba(255,107,122,.35)");
   } else if (cls === "rare") {
-    flash("rgba(201,167,255,.6)"); splash(brag, "rare", r.tier.color);
+    flash("rgba(201,167,255,.6)");
     if (!reduceMotion) restart(cv, "quake");
     burst("rare", 70, undefined, undefined, 2.2);
   } else if (cls === "unc") {
-    flash("rgba(126,232,181,.38)"); splash(brag, "unc", r.tier.color);
+    flash("rgba(126,232,181,.38)");
     burst("unc", 40);
   } else {
     burst(cls, cls === "com" ? 18 : 8, undefined, undefined, 1.2);
