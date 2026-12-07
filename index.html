@@ -236,6 +236,33 @@
   #streak.on { opacity: 1; }
   #streak.pop { animation: stamp .5s cubic-bezier(.2, 1.8, .4, 1) both; }
 
+  /* ===== THE CLIMB stage ===== */
+  #stage { margin: auto 0; width: min(420px, 92vw); cursor: pointer; }
+  #stage.enter { animation: panelIn .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .stageHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 10px; }
+  #sAns { font-size: clamp(20px, 3.4vw, 30px); font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+    text-shadow: 3px 3px 0 var(--ink); line-height: 1.1; }
+  #sNum { font-size: clamp(40px, 7vw, 62px); font-weight: 800; line-height: 1; min-width: 1.9em; text-align: right;
+    color: #fff6dc; text-shadow: 4px 4px 0 var(--ink); transition: color .2s; }
+  #sNum.t-com { color: var(--sky); } #sNum.t-unc { color: var(--mint); } #sNum.t-rare { color: var(--lilac); } #sNum.t-miss { color: var(--rose); }
+  #sNum.tick { animation: gainPop .35s cubic-bezier(.2, 1.8, .4, 1); }
+  .wall { position: relative; height: min(58vh, 480px); border: 3px solid var(--cream); overflow: hidden;
+    box-shadow: 6px 6px 0 rgba(10, 5, 25, .55); background: #2a1d55; }
+  .wall.shake { animation: shake .45s cubic-bezier(.36, .07, .19, .97) both; }
+  #wallCv, #fxCv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #fxCv { pointer-events: none; }
+  #guy { position: absolute; width: 70px; height: 90px; transform: translateX(-50%); image-rendering: pixelated; image-rendering: crisp-edges; }
+  #guy.jump { animation: jump .5s cubic-bezier(.3, 1.6, .5, 1) 3; }
+  @keyframes jump { 50% { translate: 0 -22px; } }
+  #rope { position: absolute; bottom: 0; width: 0; transform: translateX(-50%); border-left: 3px dashed rgba(246, 234, 210, .55); }
+  .tag { position: absolute; right: 8px; transform: translateY(50%); font-size: 10px; font-weight: 800; letter-spacing: .2em;
+    padding: 3px 7px; background: rgba(22, 14, 48, .85); color: var(--dim); border: 2px solid rgba(246, 234, 210, .25); text-transform: uppercase; }
+  .tag.base { transform: none; bottom: 6px !important; }
+  .tag.lit { color: var(--ink); border-color: var(--ink); animation: stamp .45s cubic-bezier(.2, 1.8, .4, 1) both; }
+  .tag.lit.c-com { background: var(--sky); } .tag.lit.c-unc { background: var(--mint); }
+  .tag.lit.c-rare { background: var(--lilac); } .tag.lit.c-top { background: var(--gold); }
+  #sHint { text-align: center; margin-top: 10px; font-size: 10px; letter-spacing: .3em; color: var(--dim); text-shadow: 2px 2px 0 var(--ink); }
+
   /* "reduce motion" setting: keep the animations, just no screen shaking */
   @media (prefers-reduced-motion: reduce) { #scene.quake, .panel.shake { animation: none; } }
 </style>
@@ -285,6 +312,21 @@
 
 <!-- QUESTION -->
 <div class="screen hidden" id="play">
+  <!-- THE CLIMB: close-up cliff where the climber shows how rare your answer was -->
+  <div id="stage" class="hidden">
+    <div class="stageHead">
+      <div><div class="label">How rare is…</div><div id="sAns"></div></div>
+      <div id="sNum">0</div>
+    </div>
+    <div class="wall" id="wall">
+      <canvas id="wallCv"></canvas>
+      <div id="rope"></div>
+      <canvas id="guy"></canvas>
+      <canvas id="fxCv"></canvas>
+    </div>
+    <div id="sHint">CLICK OR PRESS ENTER TO SKIP</div>
+  </div>
+
   <div class="panel" id="qPanel">
     <div class="row"><span class="label" id="qRound">PROMPT 1 / 7</span><span id="clock">20</span></div>
     <div class="prompt" id="qText"></div>
@@ -295,13 +337,7 @@
   <div class="panel hidden" id="rPanel">
     <div class="label" id="rRound"></div>
     <div class="ansLine"><span id="rAns"></span><span class="badge" id="rBadge"></span></div>
-    <div class="meter" id="rMeter">
-      <div class="meterBar">
-        <i class="seg s-super"></i><i class="seg s-com"></i><i class="seg s-unc"></i><i class="seg s-rare"></i>
-        <div class="pin" id="rPin"><b id="rPinNum">0</b></div>
-      </div>
-      <div class="meterLabels"><span>Common</span><span>Rarity</span><span>Rare</span></div>
-    </div>
+    <div class="label" id="rScore" style="margin: 2px 0 4px"></div>
     <div class="gain" id="rGainWrap">+<span id="rGain">0</span> <small>M</small></div>
     <div class="later label">Most people said</div>
     <div class="later chips" id="rCommon"></div>
@@ -839,7 +875,7 @@ for (let i = 0; i < SECONDS; i++) {
   b.style.animationDelay = (200 + i * 18) + "ms";
   blocksEl.appendChild(b);
 }
-let reveal = null, streak = 0;
+let streak = 0;
 const SPLASH = {
   rare: ["RARE FIND!", "LEGENDARY!", "WHO SAYS THAT?!", "BIG BRAIN!", "ONE OF A KIND!"],
   unc: ["NICE PICK!", "OFF THE PATH!", "SMOOTH!", "NOT BAD!"],
@@ -854,6 +890,7 @@ function setScreen(name) {
   $("qPanel").classList.toggle("hidden", name !== "question");
   $("rPanel").classList.toggle("hidden", name !== "result");
   $("ePanel").classList.toggle("hidden", name !== "end");
+  $("stage").classList.toggle("hidden", name !== "climb");
 }
 
 function showStart() {
@@ -926,7 +963,7 @@ function submitAnswer() {
   const cat = rounds[roundIndex], raw = $("answer").value.trim();
   const entry = findAnswer(cat, raw);
   const meters = entry ? pointsFor(entry.pop) * METERS_PER_POINT : 0;
-  const pct = entry ? pointsFor(entry.pop) / 100 : 0;
+  const score = entry ? pointsFor(entry.pop) : 0;   // rarity 5-100 (0 = not on the list)
   const [cls, label] = rarity(entry);
   results.push({ cat, raw, entry, meters, cls });
 
@@ -936,8 +973,7 @@ function submitAnswer() {
   $("rBadge").className = "badge hide b-" + cls;
   $("rGain").textContent = "0";
   $("rGainWrap").className = "gain dim";
-  $("rMeter").className = "meter";
-  setPin(0);
+  $("rScore").textContent = entry ? "RARITY " + score + " / 100" : "NOT ON THE LIST";
 
   const sorted = [...DATA[cat].entries].sort((a, b) => b.pop - a.pop);
   $("rCommon").innerHTML = sorted.slice(0, 5).map((e) => `<span class="chip">${e.name}<em>+${pointsFor(e.pop) * METERS_PER_POINT}</em></span>`).join("");
@@ -949,97 +985,390 @@ function submitAnswer() {
   $("nextBtn").textContent = roundIndex + 1 < ROUNDS ? "Keep climbing ▲" : "See your climb ▲";
 
   shownAt = performance.now();
+  startClimb({ name: entry ? entry.name : (raw || "Time's up!"), score, cls, meters });
+}
+
+// ===================== THE CLIMB (suspense reveal) =====================
+// A close-up cliff. The climber goes as high as your answer is rare (0-100).
+// Ledges mark the tiers, so you can watch him get past Common... Uncommon... Rare...
+const LEDGES = [
+  { h: 29, name: "Common", c: "com" },
+  { h: 62, name: "Uncommon", c: "unc" },
+  { h: 90, name: "Rare", c: "rare" },
+  { h: 100, name: "Summit", c: "top" }
+];
+const WALL_PX = 5, WALL_BOTTOM = 8, WALL_TOP = 12;
+let wallW = 0, wallH = 0, fxCtx = null, fxImg = null, fxBuf = null, fxRunning = false, lastGuyFrame = "";
+const stageParts = [];
+
+// Climber sprites, 12x16. h helmet, H shine, f face, e eyes, j jacket, J shade, p pants, k boots, r gloves
+const GUY = {
+  A: [
+    ".r..........",
+    ".j..........",
+    ".j..hhhh....",
+    ".j.hhHhhh...",
+    ".j.hhhhhh...",
+    ".j.ffffff...",
+    ".j.feffef...",
+    ".jjffffff...",
+    "..jjjjjjjj..",
+    "...jjJJjjjr.",
+    "...jjjjjj...",
+    "...pppppp...",
+    "...pp..pp...",
+    "...pp..kkk..",
+    "..kkk.......",
+    "............"
+  ],
+  hang: [
+    "..r......r..",
+    "..j......j..",
+    "..j.hhhh.j..",
+    "..jhhHhhhj..",
+    "..jhhhhhhj..",
+    "..jffffffj..",
+    "...feffef...",
+    "...ffffff...",
+    "...jjjjjj...",
+    "...jjJJjj...",
+    "...jjjjjj...",
+    "...pppppp...",
+    "...pp..pp...",
+    "...pp..pp...",
+    "..kkk..kkk..",
+    "............"
+  ],
+  cheer: [
+    ".r........r.",
+    "..j......j..",
+    "..j.hhhh.j..",
+    "...jhHhhj...",
+    "...hhhhhh...",
+    "...ffffff...",
+    "...feffef...",
+    "...ffeeff...",
+    "...jjjjjj...",
+    "...jjJJjj...",
+    "...jjjjjj...",
+    "...pppppp...",
+    "...pp..pp...",
+    "...pp..pp...",
+    "..kkk..kkk..",
+    "............"
+  ],
+  fall: [
+    "............",
+    "............",
+    "....hhhh....",
+    "...hhHhhh...",
+    "...hhhhhh...",
+    "...ffffff...",
+    "...feffef...",
+    "r..ffeeff..r",
+    "jjjjjjjjjjjj",
+    "...jjJJjj...",
+    "...jjjjjj...",
+    "...pppppp...",
+    "..pp....pp..",
+    ".kk......kk.",
+    "............",
+    "............"
+  ]
+};
+GUY.B = GUY.A.map((row) => [...row].reverse().join(""));
+const GUYCOL = { h: "#ff5d73", H: "#ffb3bd", f: "#ffd2a8", e: "#1a1030", j: "#ffc35a", J: "#d98a2b",
+  p: "#2e2161", k: "#120a2a", r: "#f6ead2" };
+
+function drawGuy(name) {
+  const c = $("guy"), x = c.getContext("2d"), rows = GUY[name];
+  c.width = 14; c.height = 18;
+  x.clearRect(0, 0, 14, 18);
+  x.fillStyle = "#120a2a";   // dark outline so he pops off the rock
+  rows.forEach((row, y) => [...row].forEach((v, xx) => { if (v !== ".") x.fillRect(xx, y, 3, 3); }));
+  rows.forEach((row, y) => [...row].forEach((v, xx) => {
+    if (v !== ".") { x.fillStyle = GUYCOL[v]; x.fillRect(xx + 1, y + 1, 1, 1); }
+  }));
+}
+
+const yPix = (h) => WALL_BOTTOM + (wallH - WALL_BOTTOM - WALL_TOP) * h / 100;   // height on the wall, from the bottom
+const routeX = (h) => Math.round(wallW * 0.4 + Math.sin(h * 0.3) * 2);
+const tierAt = (h) => h >= 90 ? "rare" : h >= 62 ? "unc" : h >= 29 ? "com" : "super";
+
+function drawWall() {
+  const wall = $("wall");
+  wallW = Math.max(40, Math.round(wall.clientWidth / WALL_PX));
+  wallH = Math.max(50, Math.round(wall.clientHeight / WALL_PX));
+  const cvw = $("wallCv"), fx = $("fxCv");
+  cvw.width = fx.width = wallW; cvw.height = fx.height = wallH;
+  fxCtx = fx.getContext("2d"); fxImg = fxCtx.createImageData(wallW, wallH); fxBuf = new Uint32Array(fxImg.data.buffer);
+  const c = cvw.getContext("2d"), im = c.createImageData(wallW, wallH), b = new Uint32Array(im.data.buffer);
+  const ROCK = ["#3f2d6b", "#523e80", "#6a5494", "#8a70b0"].map(col);
+  const CRACK = col("#2a1d52"), HOLD = col("#e2d2f5"), GROUND = col("#1f1540"), GROUND2 = col("#2a1d52");
+  const top = yPix(100);
+  for (let r = 0; r < wallH; r++) {
+    const up = wallH - 1 - r;
+    for (let x = 0; x < wallW; x++) {
+      let cc;
+      if (up > top + 1) {
+        cc = SKY[Math.min(95, Math.max(0, Math.round(50 + (up - top) * 3 + BAYER[(x & 3) + ((r & 3) << 2)] * 4)))];
+        if (hash(x, up) < 0.02) cc = K.star;
+      } else if (up < WALL_BOTTOM - 2) {
+        cc = hash(x, up) < 0.15 ? GROUND2 : GROUND;
+      } else {
+        const n = noise1(x * 0.21 + up * 0.06 + 3) * 0.5 + noise1(up * 0.13 - x * 0.09 + 50) * 0.5
+          + (1 - x / wallW) * 0.45 - 0.2 + (hash(x >> 1, up >> 1) - 0.5) * 0.2;
+        cc = ROCK[Math.max(0, Math.min(3, Math.floor(n * 4)))];
+        if (hash(x >> 1, up) < 0.035) cc = CRACK;
+      }
+      b[r * wallW + x] = cc;
+    }
+  }
+  const setp = (x, up, cc) => {
+    x = Math.round(x); up = Math.round(up);
+    const r = wallH - 1 - up;
+    if (x >= 0 && x < wallW && r >= 0 && r < wallH) b[r * wallW + x] = cc;
+  };
+  // hand holds up the route
+  for (let h = 3; h < 99; h += 4.5) {
+    const up = yPix(h), x = routeX(h) + (Math.round(h / 4.5) % 2 ? -4 : 4);
+    setp(x, up, HOLD); setp(x + 1, up, HOLD); setp(x, up - 1, CRACK); setp(x + 1, up - 1, CRACK);
+  }
+  // tier ledges, each with a colored lip
+  const ACC = { com: col("#9ad1ff"), unc: col("#7ee8b5"), rare: col("#c9a7ff"), top: col("#ffc35a") };
+  for (const L of LEDGES) {
+    const up = Math.round(yPix(L.h)), len = L.h === 100 ? wallW : Math.round(wallW * (0.7 + hash(L.h, 1) * 0.12));
+    for (let x = 0; x < len; x++) {
+      setp(x, up, ACC[L.c]); setp(x, up - 1, ROCK[3]); setp(x, up - 2, ROCK[1]); setp(x, up - 3, CRACK);
+    }
+  }
+  // summit flag
+  const fp = routeX(100) + 6, tp = Math.round(yPix(100));
+  for (let i = 1; i <= 9; i++) setp(fp, tp + i, col("#1a1030"));
+  for (let y = 0; y < 4; y++) for (let x = 1; x <= 6; x++) setp(fp + x, tp + 9 - y, x > 4 ? col("#d94a63") : col("#ff6b7a"));
+  c.putImageData(im, 0, 0);
+
+  wall.querySelectorAll(".tag").forEach((t) => t.remove());
+  const base = document.createElement("div");
+  base.className = "tag base"; base.textContent = "Super common";
+  wall.appendChild(base);
+  for (const L of LEDGES) {
+    const t = document.createElement("div");
+    t.className = "tag c-" + L.c; t.textContent = L.name; t.id = "tag-" + L.c;
+    t.style.bottom = (yPix(L.h) / wallH * 100) + "%";
+    wall.appendChild(t);
+  }
+}
+
+function placeGuy(h, frame, wobble = 0) {
+  if (frame !== lastGuyFrame) { drawGuy(frame); lastGuyFrame = frame; }
+  const bottom = (yPix(h) - 2.5) / wallH * 100, left = (routeX(h) + 0.5 + wobble) / wallW * 100;
+  const g = $("guy"), rope = $("rope");
+  g.style.bottom = bottom + "%"; g.style.left = left + "%";
+  rope.style.height = Math.max(0, bottom) + "%"; rope.style.left = left + "%";
+}
+
+function stageBurst(kind, n, h, power = 1.4) {
+  const cs = PCOL[kind].map(col), x = routeX(h), y = wallH - 1 - yPix(h) - 8;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = (0.3 + Math.random()) * power;
+    stageParts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.5, life: 30 + Math.random() * 35,
+      c: cs[i % cs.length], big: Math.random() < 0.3 });
+  }
+}
+function fxStep() {
+  if (screen !== "climb" && !stageParts.length) { fxRunning = false; return; }
+  if (fxBuf) {
+    fxBuf.fill(0);
+    for (let i = stageParts.length - 1; i >= 0; i--) {
+      const p = stageParts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.life--;
+      if (p.life <= 0) { stageParts.splice(i, 1); continue; }
+      const pts = p.big && p.life > 15 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[0, 0]];
+      for (const [dx, dy] of pts) {
+        const x = Math.round(p.x) + dx, y = Math.round(p.y) + dy;
+        if (x >= 0 && y >= 0 && x < wallW && y < wallH) fxBuf[y * wallW + x] = p.c;
+      }
+    }
+    fxCtx.putImageData(fxImg, 0, 0);
+  }
+  requestAnimationFrame(fxStep);
+}
+
+function litTag(L, quiet) {
+  const t = $("tag-" + L.c);
+  if (!t || t.classList.contains("lit")) return;
+  t.classList.add("lit");
+  if (quiet) return;
+  const i = LEDGES.indexOf(L);
+  beep(523 * Math.pow(1.26, i), 0.09, "square", 0.035); beep(784 * Math.pow(1.26, i), 0.14, "square", 0.035, 0.08);
+  stageBurst(L.c === "top" ? "rare" : L.c, 18, L.h, 1.2);
+  restart($("sNum"), "tick");
+}
+
+// Plan the climb: steady up to each ledge, a grab-pause, mantle over... then a slow, tense final stretch.
+function buildPath(r) {
+  const segs = [], S = (to, dur, pose, ease = "inout", extra = {}) => segs.push({ to, dur, pose, ease, ...extra });
+  if (r.cls === "miss") {
+    S(11, 1000, "climb");
+    S(11, 450, "hang", "inout", { wobble: true, fn: () => beep(330, 0.12, "triangle", 0.04) });
+    S(0, 420, "fall", "in", { fn: () => beep(90, 0.25, "sawtooth", 0.04) });
+    return segs;
+  }
+  const t = r.score;
+  let cur = 0;
+  for (const L of LEDGES) {
+    if (L.h >= 100 || L.h > t) break;
+    if (L.h - 3 > cur) S(L.h - 3, (L.h - 3 - cur) * 18 + 200, "climb");
+    S(L.h - 3, 260, "hang");
+    cur = Math.min(t, L.h + 3);
+    S(cur, 320, "climb", "out", { fn: () => litTag(L) });
+  }
+  const next = LEDGES.find((L) => L.h > t);
+  if (t > cur) {
+    if (next && next.h - t <= 10) {
+      // so close to the next tier! reach for it, wobble... and slide back
+      const reach = Math.max(t + 0.5, next.h - 1.2);
+      S(reach, (reach - cur) * 40 + 600, "climb");
+      S(reach, 560, "hang", "inout", { wobble: true });
+      S(t, 420, "hang", "out");
+    } else {
+      S(t, (t - cur) * 40 + 500, "climb", "out");
+    }
+  }
+  S(t, 420, "hang");   // a breath before the verdict
+  return segs;
+}
+
+const EASE = {
+  inout: (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2,
+  out: (k) => 1 - Math.pow(1 - k, 3),
+  in: (k) => k * k * k
+};
+
+let climb = null;
+function startClimb(r) {
+  setScreen("climb");
+  restart($("stage"), "enter");
+  letters($("sAns"), r.name, 30);
+  drawWall();
+  $("sNum").textContent = "0"; $("sNum").className = "";
+  $("wall").classList.remove("shake");
+  $("guy").classList.remove("jump");
+  lastGuyFrame = "";
+  placeGuy(0, "hang");
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxStep); }
+
+  const segs = buildPath(r), timers = [];
+  const final = r.cls === "miss" ? 0 : r.score;
+  let i = 0, from = 0, raf = 0, segStart = 0, lastTick = 0;
+
+  const land = (fast) => {
+    climb.phase = "landed";
+    const pose = { rare: "cheer", unc: "cheer", com: "hang", super: "hang", miss: "fall" }[r.cls];
+    placeGuy(final, pose);
+    $("sNum").textContent = r.cls === "miss" ? "✕" : final;
+    $("sNum").className = "t-" + (r.cls === "super" ? "super" : r.cls);
+    if (final === 100) litTag(LEDGES[3], fast);
+    if (r.cls === "rare") {
+      $("guy").classList.add("jump");
+      stageBurst("rare", 60, final, 2);
+      timers.push(setTimeout(() => stageBurst("rare", 30, final, 1.4), 250));
+    } else if (r.cls === "unc") {
+      $("guy").classList.add("jump");
+      stageBurst("unc", 30, final, 1.5);
+    } else if (r.cls === "miss") {
+      restart($("wall"), "shake");
+      stageBurst("super", 16, 0, 0.9);
+    }
+    impactEffects(r);
+    if (fast) showCard(r);
+    else timers.push(setTimeout(() => showCard(r), r.cls === "rare" ? 1700 : 1200));
+  };
+
+  climb = {
+    phase: "climbing",
+    skip() {   // Enter or a click: jump straight to the result
+      if (this.phase === "climbing") {
+        cancelAnimationFrame(raf);
+        LEDGES.filter((L) => L.h <= final && L.h < 100).forEach((L) => litTag(L, true));
+        land(true);
+      } else if (this.phase === "landed") {
+        timers.forEach(clearTimeout);
+        showCard(r);
+      }
+    }
+  };
+
+  const step = (now) => {
+    if (!segStart) segStart = now;
+    const sg = segs[i], k = Math.min(1, (now - segStart) / sg.dur);
+    const h = from + (sg.to - from) * EASE[sg.ease](k);
+    const frame = sg.pose === "climb" ? (Math.floor(h / 2.2) % 2 ? "A" : "B") : sg.pose;
+    placeGuy(h, frame, sg.wobble ? Math.sin(now / 45) * 1.2 : 0);
+    if (r.cls !== "miss" || sg.pose === "climb") {
+      $("sNum").textContent = Math.round(h);
+      $("sNum").className = "t-" + tierAt(h);
+    }
+    // drumroll: faster and higher the further up he gets
+    if (sg.pose === "climb" && now - lastTick > Math.max(48, 100 - h * 0.5)) {
+      lastTick = now; beep(110 + h * 5, 0.03, "square", 0.018);
+    }
+    if (k >= 1) {
+      if (sg.fn) sg.fn();
+      from = sg.to; i++; segStart = now;
+      if (i >= segs.length) return land(false);
+    }
+    raf = requestAnimationFrame(step);
+  };
+  timers.push(setTimeout(() => { raf = requestAnimationFrame(step); }, 450));
+}
+
+// Big effects when he lands: sound, flash, splash text, sparks on the mountain, meters added
+function impactEffects(r) {
+  const { meters, cls } = r;
+  jingle(cls);
+  targetAlt += meters;
+  if (meters) {
+    const hg = $("hudGain"); hg.textContent = "+" + meters.toLocaleString() + " M"; restart(hg, "go");
+    restart($("altBox"), "bump");
+  }
+  streak = cls === "rare" || cls === "unc" ? streak + 1 : 0;
+  const st = $("streak");
+  if (streak >= 2) {
+    st.textContent = "STREAK ×" + streak; st.classList.add("on"); restart(st, "pop");
+    beep(1568, 0.08, "square", 0.03, 0.4); beep(2093, 0.12, "square", 0.03, 0.48);
+  } else st.classList.remove("on");
+
+  if (cls === "miss") {
+    flash("rgba(255,107,122,.35)"); splash(pick(SPLASH.miss), "miss");
+  } else if (cls === "rare") {
+    flash("rgba(201,167,255,.6)"); splash(pick(SPLASH.rare), "rare");
+    if (!reduceMotion) restart(cv, "quake");
+    burst("rare", 70, undefined, undefined, 2.2);
+  } else if (cls === "unc") {
+    flash("rgba(126,232,181,.38)"); splash(pick(SPLASH.unc), "unc");
+    burst("unc", 40);
+  } else {
+    burst(cls, cls === "com" ? 18 : 8, undefined, undefined, 1.2);
+  }
+}
+
+// Then the result card: badge stamps down, meters count up, everything else slides in
+function showCard(r) {
+  if (screen !== "climb") return;
+  climb.phase = "card";
   setScreen("result");
   restart($("rPanel"), "enter");
-  runReveal({ meters, cls, pct });
-}
-
-// ---------- the rarity reveal: meter sweeps, then the stamp + effects, then the rest of the card ----------
-const SEG_START = [0, 0.25, 0.6, 0.88];
-function setPin(p) {
-  $("rPin").style.left = (p * 100) + "%";
-  $("rPinNum").textContent = Math.round(p * 100);
-  document.querySelectorAll("#rMeter .seg").forEach((s, i) => s.classList.toggle("lit", p > SEG_START[i]));
-}
-
-function runReveal({ meters, cls, pct }) {
-  const timers = [], later = [...document.querySelectorAll("#rPanel .later")];
-  let raf = 0, impacted = false;
-
-  const impact = () => {
-    if (impacted) return;
-    impacted = true;
-    setPin(pct);
-    const b = $("rBadge"); b.classList.remove("hide"); restart(b, "stamp");
-    const g = $("rGainWrap"); g.classList.remove("dim"); restart(g, "pop");
-    countUp($("rGain"), meters, 700);
-    jingle(cls);
-    targetAlt += meters;
-    if (meters) {
-      const hg = $("hudGain"); hg.textContent = "+" + meters.toLocaleString() + " M"; restart(hg, "go");
-      restart($("altBox"), "bump");
-    }
-    streak = cls === "rare" || cls === "unc" ? streak + 1 : 0;
-    const st = $("streak");
-    if (streak >= 2) {
-      st.textContent = "STREAK ×" + streak; st.classList.add("on"); restart(st, "pop");
-      beep(1568, 0.08, "square", 0.03, 0.4); beep(2093, 0.12, "square", 0.03, 0.48);
-    } else st.classList.remove("on");
-
-    if (cls === "miss") {
-      $("rMeter").classList.add("miss");
-      restart($("rPanel"), "shake");
-      flash("rgba(255,107,122,.35)"); splash(pick(SPLASH.miss), "miss");
-      burst("miss", 10, undefined, undefined, 1);
-    } else if (cls === "rare") {
-      flash("rgba(201,167,255,.6)"); splash(pick(SPLASH.rare), "rare");
-      if (!reduceMotion) restart(cv, "quake");
-      burst("rare", 70, undefined, undefined, 2.2);
-      timers.push(setTimeout(() => burst("rare", 40, undefined, undefined, 1.4), 220));
-    } else if (cls === "unc") {
-      flash("rgba(126,232,181,.38)"); splash(pick(SPLASH.unc), "unc");
-      burst("unc", 40);
-    } else {
-      burst(cls, cls === "com" ? 18 : 8, undefined, undefined, 1.2);
-    }
-  };
-
-  const showLater = (fast) => {
-    reveal.done = true;
-    later.forEach((el, i) => fast ? el.classList.add("show") : timers.push(setTimeout(() => el.classList.add("show"), i * 70)));
-    document.querySelectorAll("#rPanel .chip").forEach((c, i) => {
-      c.style.animationDelay = (fast ? 0 : 80 + i * 45) + "ms";
-      c.classList.add("in");
-    });
-  };
-
-  reveal = {
-    done: false,
-    finish() {   // Enter or a click skips straight to the end of the reveal
-      if (this.done) return;
-      timers.forEach(clearTimeout); cancelAnimationFrame(raf);
-      impact(); showLater(true);
-    }
-  };
-
-  const D = 450 + 850 * pct;
-  timers.push(setTimeout(() => {
-    const t0 = performance.now();
-    let lastTick = -1;
-    const step = (now) => {
-      const k = D ? Math.min(1, (now - t0) / D) : 1, p = pct * (1 - Math.pow(1 - k, 3));
-      setPin(p);
-      const tk = Math.floor(p * 25);
-      if (tk > lastTick) { lastTick = tk; beep(260 + p * 1200, 0.02, "square", 0.014); }
-      if (k < 1) raf = requestAnimationFrame(step);
-      else { impact(); timers.push(setTimeout(() => showLater(false), 380)); }
-    };
-    raf = requestAnimationFrame(step);
-  }, 380));
+  const b = $("rBadge"); b.classList.remove("hide"); restart(b, "stamp");
+  const g = $("rGainWrap"); g.classList.remove("dim"); restart(g, "pop");
+  countUp($("rGain"), r.meters, 700);
+  document.querySelectorAll("#rPanel .later").forEach((el, i) => setTimeout(() => el.classList.add("show"), 150 + i * 70));
+  document.querySelectorAll("#rPanel .chip").forEach((c, i) => { c.style.animationDelay = (230 + i * 45) + "ms"; c.classList.add("in"); });
+  shownAt = performance.now();
 }
 
 function nextRound() {
-  if (reveal && !reveal.done) reveal.finish();
   roundIndex++;
   if (roundIndex < ROUNDS) askQuestion(); else endGame();
 }
@@ -1085,12 +1414,12 @@ $("freeBtn").onclick = () => startGame(false);
 $("againBtn").onclick = () => startGame(false);
 $("menuBtn").onclick = showStart;
 $("nextBtn").onclick = nextRound;
-$("rPanel").addEventListener("click", () => { if (reveal && !reveal.done) reveal.finish(); });
+$("stage").addEventListener("click", () => { if (climb) climb.skip(); });
 $("howBtn").onclick = () => $("howto").classList.toggle("hidden");
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || screen !== "result" || performance.now() - shownAt < 300) return;
-  e.preventDefault();
-  if (reveal && !reveal.done) reveal.finish(); else nextRound();
+  if (e.key !== "Enter" || performance.now() - shownAt < 300) return;
+  if (screen === "climb") { e.preventDefault(); climb.skip(); }
+  else if (screen === "result") { e.preventDefault(); nextRound(); }
 });
 
 addEventListener("resize", resize);
