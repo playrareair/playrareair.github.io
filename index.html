@@ -184,6 +184,7 @@
 
   /* typing + timer */
   .inputWrap.nope { animation: shake .4s cubic-bezier(.36, .07, .19, .97) both; border-color: #ff6b7a; }
+  #dailyNote.nope { animation: shake .4s cubic-bezier(.36, .07, .19, .97) both; color: var(--rose); }
   #qMiss { min-height: 20px; margin-top: 8px; font-size: 13px; font-weight: 800; color: #ff6b7a; letter-spacing: .04em; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
   #qMiss.on { opacity: 1; transform: none; }
   #qMiss .tries { color: #eadff7; opacity: .6; font-weight: 600; }
@@ -1141,27 +1142,80 @@ function setScreen(name) {
   $("stage").classList.toggle("hidden", name !== "climb");
 }
 
+// ---------- the daily climb: one try per day, saved after every answer so closing the tab can't reset it ----------
+const RUN_KEY = "rareAirDailyRun";
+function loadRun() {
+  try { const r = JSON.parse(store.get(RUN_KEY) || "null"); return r && r.day === todayKey() && Array.isArray(r.answers) ? r : null; }
+  catch (e) { return null; }
+}
+function saveRun(extra = {}) {
+  if (!isDaily) return;
+  const run = Object.assign(loadRun() || { day: todayKey() }, { rounds, answers: results.map((r) => r.raw) }, extra);
+  store.set(RUN_KEY, JSON.stringify(run));
+}
+function makeResult(cat, raw) {
+  const entry = findAnswer(cat, raw);
+  const score = entry ? pointsFor(entry.pop) : 0, tier = tierFor(entry);   // rarity 5-100 (0 = not on the list)
+  return { cat, raw, entry, meters: score * METERS_PER_POINT, cls: tier.cls, tier, score };
+}
+function oldDailyScore() {   // a daily finished before progress was saved (only possible on the day of this update)
+  const saved = JSON.parse(store.get("rareAirDaily") || "null");
+  return saved && saved.day === todayKey() ? saved : null;
+}
+// Put a saved daily back on screen: the next prompt (clock still running), or the finished climb
+function resumeDaily(run) {
+  isDaily = true;
+  rounds = run.rounds;
+  results = run.answers.map((raw, i) => makeResult(rounds[i], raw));
+  targetAlt = results.reduce((a, r) => a + r.meters, 0);
+  streak = 0;
+  for (const r of results) streak = r.cls === "rare" || r.cls === "unc" ? streak + 1 : 0;
+  $("streak").classList.remove("on");
+  roundIndex = results.length;
+  if (run.done || roundIndex >= ROUNDS) endGame();
+  else askQuestion(run.deadline || null);
+}
+
 function showStart() {
   targetAlt = 0;
   $("climbNo").textContent = "CLIMB #" + climbNumber();
-  const saved = JSON.parse(store.get("rareAirDaily") || "null");
-  const done = saved && saved.day === todayKey();
-  $("dailyBtn").textContent = done ? "▲ Replay today's climb ▲" : "▲ Start today's climb ▲";
-  $("dailyNote").textContent = done ? "TODAY'S SCORE: " + saved.alt.toLocaleString() + " M" : "";
+  const run = loadRun(), old = oldDailyScore();
+  if (run && run.done) {
+    $("dailyBtn").textContent = "▲ See today's climb ▲";
+    $("dailyNote").textContent = "TODAY'S SCORE: " + (old ? old.alt : 0).toLocaleString() + " M · NEW CLIMB TOMORROW";
+  } else if (run && run.answers.length) {
+    $("dailyBtn").textContent = "▲ Continue today's climb ▲";
+    $("dailyNote").textContent = "PICK UP AT PROMPT " + (run.answers.length + 1) + " / " + ROUNDS;
+  } else if (old) {
+    $("dailyBtn").textContent = "✓ Done for today";
+    $("dailyNote").textContent = "TODAY'S SCORE: " + old.alt.toLocaleString() + " M · NEW CLIMB TOMORROW";
+  } else {
+    $("dailyBtn").textContent = "▲ Start today's climb ▲";
+    $("dailyNote").textContent = "";
+  }
   setScreen("start");
 }
 
 function startGame(daily) {
+  if (daily) {
+    const run = loadRun();
+    if (run) { beep(660, 0.08); beep(990, 0.12, "square", 0.04, 0.08); resumeDaily(run); return; }
+    if (oldDailyScore()) {   // already played today: no replays
+      restart($("dailyNote"), "nope"); beep(196, 0.1, "square", 0.04); beep(147, 0.14, "square", 0.04, 0.08);
+      return;
+    }
+  }
   isDaily = daily;
   const rand = daily ? seededRandom(todayKey().split("").reduce((h, c) => h * 31 + c.charCodeAt(0), 7)) : Math.random;
   rounds = pickCategories(rand);
   roundIndex = 0; results = []; targetAlt = 0; streak = 0;
   $("streak").classList.remove("on");
   beep(660, 0.08); beep(990, 0.12, "square", 0.04, 0.08);
+  saveRun({ deadline: null, done: false });
   askQuestion();
 }
 
-function askQuestion() {
+function askQuestion(deadline) {
   const cat = rounds[roundIndex];
   $("qRound").textContent = "PROMPT " + (roundIndex + 1) + " / " + ROUNDS;
   letters($("qText"), cat, 22, true);
@@ -1171,12 +1225,14 @@ function askQuestion() {
   restart($("qPanel"), "enter");
   restart(blocksEl, "fill");
   $("answer").focus();
-  const startTime = Date.now();
+  // the clock is a real deadline, saved for the daily: reloading the page doesn't give you more time
+  const end = deadline || Date.now() + cfg.timer * 1000, total = Math.max(cfg.timer, (end - Date.now()) / 1000);
+  saveRun({ deadline: end });
   let lastSec = cfg.timer;
   clearInterval(timerId);
   const tickFn = () => {
-    const left = Math.max(0, cfg.timer - (Date.now() - startTime) / 1000);
-    const sec = Math.ceil(left), lit = Math.ceil(left / cfg.timer * SECONDS);
+    const left = Math.max(0, (end - Date.now()) / 1000);
+    const sec = Math.ceil(left), lit = Math.ceil(left / total * SECONDS);
     $("clock").textContent = sec + "s";
     [...blocksEl.children].forEach((b, i) => b.classList.toggle("off", i >= lit));
     blocksEl.classList.toggle("warn", sec <= 5);
@@ -1223,10 +1279,9 @@ function submitAnswer(timeUp) {
     return;
   }
   clearInterval(timerId);
-  const meters = entry ? pointsFor(entry.pop) * METERS_PER_POINT : 0;
-  const score = entry ? pointsFor(entry.pop) : 0;   // rarity 5-100 (0 = not on the list)
-  const tier = tierFor(entry), cls = tier.cls;
-  results.push({ cat, raw, entry, meters, cls, tier, score });
+  const res = makeResult(cat, raw), { meters, score, tier, cls } = res;
+  results.push(res);
+  saveRun({ deadline: null });   // answer locked in, even if the tab closes during the climb
 
   $("rRound").textContent = "PROMPT " + (roundIndex + 1) + " / " + ROUNDS + " · " + cat;
   letters($("rAns"), entry ? entry.name : (raw || "Time's up!"), 30);
@@ -1887,6 +1942,7 @@ function endGame() {
   if (isDaily) {
     const saved = JSON.parse(store.get("rareAirDaily") || "null");
     if (!saved || saved.day !== todayKey()) store.set("rareAirDaily", JSON.stringify({ day: todayKey(), alt: total }));
+    saveRun({ done: true, deadline: null });
   }
   setScreen("end");
   restart($("ePanel"), "enter");
@@ -1930,7 +1986,10 @@ document.addEventListener("keydown", (e) => {
 applySettings();
 addEventListener("resize", resize);
 resize();
-showStart();
+// closed the tab in the middle of today's climb? drop straight back in where you were
+const savedRun = loadRun();
+if (savedRun && !savedRun.done && (savedRun.answers.length || savedRun.deadline)) resumeDaily(savedRun);
+else showStart();
 loop();
 </script>
 </body>
