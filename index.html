@@ -119,7 +119,30 @@
   #hud .alt { font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; color: #fff6dc; }
   #hud .alt small { font-size: 0.5em; letter-spacing: 0.2em; }
   #hud .zone { font-size: 11px; letter-spacing: 0.3em; color: #ffe2b8; }
-  #corner { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; }
+  #corner { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 40; }
+  #settings { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 4, 24, .62); backdrop-filter: blur(2px); }
+  #settings .panel { width: min(460px, 92vw); }
+  #settings.open .panel { animation: panelIn .35s cubic-bezier(.2, 1.3, .4, 1) both; }
+  #settings.open { animation: fadeIn .2s ease-out both; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .setHead { margin-bottom: 6px; }
+  .setTitle { font-size: 20px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+  .setRow { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0;
+    border-bottom: 2px dashed rgba(246, 234, 210, .12); }
+  .setRow .name { font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .setRow .name small { display: block; font-weight: 600; font-size: 10px; letter-spacing: .04em; color: var(--dim); text-transform: none; margin-top: 4px; }
+  .seg { display: flex; flex-shrink: 0; }
+  .seg button { font: 800 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 8px 11px; cursor: pointer;
+    background: rgba(8, 4, 24, .6); color: var(--dim); border: 2px solid rgba(246, 234, 210, .3); transition: background .12s, color .12s, transform .1s; }
+  .seg button + button { border-left: none; }
+  .seg button:hover { color: var(--cream); }
+  .seg button.on { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .seg button:active { transform: translateY(2px); }
+  .vol { display: flex; align-items: center; gap: 10px; }
+  .vol input { width: 140px; accent-color: var(--gold); cursor: pointer; }
+  .vol span { font-weight: 800; font-size: 12px; min-width: 26px; text-align: right; color: var(--gold); }
+  .setNote { margin-top: 12px; font-size: 10px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
   #ruler { position: fixed; right: 22px; top: 15vh; bottom: 15vh; width: 46px; pointer-events: none; }
   #ruler .line { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; background: rgba(246, 234, 210, 0.45); }
   #ruler .tick { position: absolute; right: 0; width: 8px; height: 2px; background: rgba(246, 234, 210, 0.6); }
@@ -340,7 +363,7 @@
   #sHint { text-align: center; margin-top: 10px; font-size: 10px; letter-spacing: .3em; color: var(--dim); text-shadow: 2px 2px 0 var(--ink); }
 
   /* "reduce motion" setting: keep the animations, just no screen shaking */
-  @media (prefers-reduced-motion: reduce) { #scene.quake, .panel.shake, .inputWrap.nope { animation: none; } }
+  body.noshake #scene.quake, body.noshake .panel.shake, body.noshake .inputWrap.nope, body.noshake .wall.shake { animation: none; }
 </style>
 </head>
 <body>
@@ -358,14 +381,33 @@
 <div id="splash"></div>
 <div id="zoneBanner"><small>NOW ENTERING</small><b id="zoneBannerName"></b></div>
 <div id="corner">
-  <button class="mini" id="muteBtn" title="Sound">♪ ON</button>
+  <button class="mini" id="muteBtn" title="Sound on/off">♪ ON</button>
+  <button class="mini" id="setBtn" title="Settings">⚙ Settings</button>
+</div>
+<div id="settings" class="hidden">
+  <div class="panel">
+    <div class="row setHead"><div class="setTitle">Settings</div><button class="mini" id="setClose">Done ✓</button></div>
+    <div class="setRow"><div class="name">Music<small>Chiptune in the background</small></div>
+      <div class="seg" data-key="music"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="setRow"><div class="name">Sound effects<small>Blips, drumrolls, the big reveal</small></div>
+      <div class="seg" data-key="sfx"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="setRow"><div class="name">Volume</div>
+      <div class="vol"><input type="range" id="setVol" min="0" max="100" step="5"><span id="setVolNum">70</span></div></div>
+    <div class="setRow"><div class="name">Screen shake<small>Rumble on big finds</small></div>
+      <div class="seg" data-key="shake"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="setRow"><div class="name">Climb reveal<small>Quick skips the intro and climbs 2× faster</small></div>
+      <div class="seg" data-key="quick"><button data-v="0">Full</button><button data-v="1">Quick</button></div></div>
+    <div class="setRow"><div class="name">Answer timer<small>Seconds per prompt</small></div>
+      <div class="seg" data-key="timer"><button data-v="20">20</button><button data-v="30">30</button><button data-v="45">45</button></div></div>
+    <div class="setNote">Saved on this computer.</div>
+  </div>
 </div>
 
 <!-- START -->
 <div class="screen" id="start">
   <div id="title" role="img" aria-label="Rare Air"></div>
   <div class="tagline shadowed">THINK RARE · CLIMB HIGH</div>
-  <div class="rules shadowed">7 prompts · 20 seconds each · rare answers climb higher</div>
+  <div class="rules shadowed" id="rulesLine">7 prompts · 20 seconds each · rare answers climb higher</div>
   <div class="startBox">
     <div class="panel hidden" id="howto">
       <b>1.</b> You get a prompt, like <b>NAME A FRUIT</b>.<br>
@@ -624,10 +666,20 @@ function pickCategories(rand) {
   return names.slice(0, ROUNDS);
 }
 
+// ===================== SETTINGS (saved on this computer) =====================
+const cfg = Object.assign({
+  music: true, sfx: store.get("rareAirMute") !== "1", volume: 70,
+  shake: !matchMedia("(prefers-reduced-motion: reduce)").matches, quick: false, timer: 20
+}, JSON.parse(store.get("rareAirSettings") || "{}"));
+if (store.get("rareAirMute") === "1" && !store.get("rareAirSettings")) cfg.music = false;   // old mute button
+const saveCfg = () => store.set("rareAirSettings", JSON.stringify(cfg));
+const volK = () => cfg.volume / 70;   // 70 = the normal level
+
 // ===================== SOUND (tiny chiptune blips) =====================
-let AC = null, muted = store.get("rareAirMute") === "1";
+let AC = null;
 function beep(freq, dur = 0.08, type = "square", vol = 0.04, when = 0) {
-  if (muted) return;
+  if (!cfg.sfx || !cfg.volume) return;
+  vol *= volK();
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
@@ -636,6 +688,52 @@ function beep(freq, dur = 0.08, type = "square", vol = 0.04, when = 0) {
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
   } catch (e) {}
 }
+// ---------- background music: a little chiptune loop (Am - F - C - G), made live, no files ----------
+let musicGain = null, musicTimer = null, musicStep = 0, musicNext = 0;
+const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+const MELODY = [76, 0, 72, 0, 74, 76, 0, 0, 77, 0, 76, 0, 72, 0, 69, 0, 72, 0, 74, 0, 76, 79, 0, 0, 74, 0, 0, 71, 0, 74, 0, 0];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function musicLevel() {
+  if (!cfg.music || !cfg.volume) return 0;
+  return 0.55 * volK() * (screen === "climb" ? 0.3 : 1);   // quieter during the climb so the suspense sounds win
+}
+function setMusicLevel() {
+  if (musicGain) musicGain.gain.setTargetAtTime(musicLevel(), AC.currentTime, 0.25);
+  if (!cfg.music && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if (cfg.music && !musicTimer && musicGain) startMusic();
+}
+function musicNote(freq, t, dur, type, vol) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(musicGain); o.start(t); o.stop(t + dur + 0.03);
+}
+function musicTick() {
+  const step = 60 / 104 / 2;   // eighth notes at 104 bpm
+  if (musicNext < AC.currentTime - 0.1) musicNext = AC.currentTime + 0.05;   // tab was in the background: don't burst
+  while (musicNext < AC.currentTime + 0.3) {
+    const bar = Math.floor(musicStep / 8) % 4, s = musicStep % 8, ch = PROG[bar];
+    if (s % 4 === 0) musicNote(mtof(ch[0] - 12), musicNext, step * 3.6, "triangle", 0.1);   // bass
+    musicNote(mtof(ch[[0, 1, 2, 1, 0, 1, 2, 1][s]] + 12), musicNext, step * 0.8, "square", 0.014);   // arpeggio
+    const m = MELODY[musicStep % 32];
+    if (m && Math.floor(musicStep / 32) % 2 === 1) musicNote(mtof(m), musicNext, step * 1.7, "square", 0.02);   // tune, every other loop
+    musicStep++; musicNext += step;
+  }
+}
+function startMusic() {
+  if (!cfg.music || musicTimer) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    if (!musicGain) { musicGain = AC.createGain(); musicGain.gain.value = 0; musicGain.connect(AC.destination); }
+    musicGain.gain.setTargetAtTime(musicLevel(), AC.currentTime, 0.6);
+    musicNext = AC.currentTime + 0.1;
+    musicTimer = setInterval(musicTick, 80);
+  } catch (e) {}
+}
+// browsers only allow sound after you click or type something
+["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => startMusic()));
+
 function jingle(kind) {
   const songs = { rare: [523, 659, 784, 1047, 1319], unc: [523, 659, 784, 1047], com: [523, 659, 784], super: [440, 523] };
   if (kind === "miss") { beep(196, 0.18, "sawtooth", 0.03); beep(147, 0.3, "sawtooth", 0.03, 0.15); return; }
@@ -676,8 +774,52 @@ function showZone(name) {
   beep(784, 0.1, "square", 0.03); beep(1175, 0.16, "square", 0.03, 0.1);
 }
 
-function updateMute() { $("muteBtn").textContent = muted ? "♪ OFF" : "♪ ON"; }
-$("muteBtn").onclick = () => { muted = !muted; store.set("rareAirMute", muted ? "1" : "0"); updateMute(); beep(880); };
+function updateMute() { $("muteBtn").textContent = cfg.sfx || cfg.music ? "♪ ON" : "♪ OFF"; }
+$("muteBtn").onclick = () => {   // quick mute: everything off, or everything back on
+  const on = !(cfg.sfx || cfg.music);
+  cfg.sfx = cfg.music = on; saveCfg(); applySettings(); beep(880);
+};
+
+// ---------- settings panel ----------
+function applySettings() {
+  updateMute();
+  setMusicLevel();
+  document.body.classList.toggle("noshake", !cfg.shake);
+  $("rulesLine").textContent = `7 prompts · ${cfg.timer} seconds each · rare answers climb higher`;
+  document.querySelectorAll("#settings .seg").forEach((seg) => {
+    const v = String(cfg[seg.dataset.key] === true ? 1 : cfg[seg.dataset.key] === false ? 0 : cfg[seg.dataset.key]);
+    seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  });
+  $("setVol").value = cfg.volume; $("setVolNum").textContent = cfg.volume;
+}
+document.querySelectorAll("#settings .seg").forEach((seg) => seg.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const key = seg.dataset.key, v = Number(b.dataset.v);
+  cfg[key] = key === "timer" ? v : v === 1;
+  saveCfg(); applySettings();
+  if (key === "music" && cfg.music) startMusic();
+  beep(key === "sfx" ? 880 : 660 + v * 220, 0.06, "square", 0.03);
+  if (key === "shake" && cfg.shake) restart($("settings").querySelector(".panel"), "shake");
+}));
+$("setVol").addEventListener("input", (e) => { cfg.volume = Number(e.target.value); saveCfg(); applySettings(); });
+$("setVol").addEventListener("change", () => beep(880, 0.08));
+function openSettings() {
+  $("settings").classList.remove("hidden");
+  restart($("settings"), "open");
+  applySettings();
+  beep(660, 0.05); beep(990, 0.07, "square", 0.04, 0.05);
+}
+function closeSettings() {
+  if ($("settings").classList.contains("hidden")) return;
+  $("settings").classList.add("hidden");
+  beep(990, 0.05); beep(660, 0.07, "square", 0.04, 0.05);
+  if (screen === "question") $("answer").focus();
+}
+$("setBtn").onclick = openSettings;
+$("setClose").onclick = closeSettings;
+$("settings").addEventListener("click", (e) => { if (e.target.id === "settings") closeSettings(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });
 updateMute();
 
 // ===================== PIXEL TITLE =====================
@@ -989,6 +1131,7 @@ const SPLASH = {
 
 function setScreen(name) {
   screen = name;
+  setMusicLevel();
   $("start").classList.toggle("hidden", name !== "start");
   $("play").classList.toggle("hidden", name === "start");
   $("hud").classList.toggle("hidden", name === "start");
@@ -1029,13 +1172,13 @@ function askQuestion() {
   restart(blocksEl, "fill");
   $("answer").focus();
   const startTime = Date.now();
-  let lastSec = SECONDS;
+  let lastSec = cfg.timer;
   clearInterval(timerId);
   const tickFn = () => {
-    const left = Math.max(0, SECONDS - (Date.now() - startTime) / 1000);
-    const sec = Math.ceil(left);
+    const left = Math.max(0, cfg.timer - (Date.now() - startTime) / 1000);
+    const sec = Math.ceil(left), lit = Math.ceil(left / cfg.timer * SECONDS);
     $("clock").textContent = sec + "s";
-    [...blocksEl.children].forEach((b, i) => b.classList.toggle("off", i >= sec));
+    [...blocksEl.children].forEach((b, i) => b.classList.toggle("off", i >= lit));
     blocksEl.classList.toggle("warn", sec <= 5);
     if (sec < lastSec && sec <= 5 && sec > 0) beep(1200, 0.04, "square", 0.025);
     lastSec = sec;
@@ -1178,7 +1321,8 @@ const tierAt = (h) => { let t = TIERS[0]; for (const T of TIERS) if (Math.round(
 
 // Sliding pitch, used for the tension riser and the camera swoop. Returns a function that stops it.
 function tone(f0, f1, dur, vol = 0.02, type = "triangle") {
-  if (muted) return () => {};
+  if (!cfg.sfx || !cfg.volume) return () => {};
+  vol *= volK();
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
@@ -1339,7 +1483,7 @@ function drawStage(now) {
   if (cam.snap) { cam.b = target; cam.snap = false; } else cam.b += (target - cam.b) * cam.ease;
   let sx = 0, sy = 0;
   if (cam.shake > 0.15) {
-    if (!reduceMotion) { sx = Math.round((Math.random() - 0.5) * cam.shake); sy = Math.round((Math.random() - 0.5) * cam.shake); }
+    if (cfg.shake) { sx = Math.round((Math.random() - 0.5) * cam.shake); sy = Math.round((Math.random() - 0.5) * cam.shake); }
     cam.shake *= 0.87;
   } else cam.shake = 0;
   const camB = Math.round(cam.b), top = worldH - viewH - camB;
@@ -1551,9 +1695,11 @@ function startClimb(r) {
   Object.assign(gs, { h: 0, frame: "hang", wobble: 0, snap: -1, bob: 0, glow: false });
   // the shot opens on the top of the cliff (where you COULD get to), then swoops down to him
   cam.b = worldH - viewH; cam.ease = 0; cam.shake = 0; cam.snap = false;
-  $("nextUp").innerHTML = "HOW HIGH CAN HE GO?"; restart($("nextUp"), "on");
+  if (cfg.quick) { cam.ease = 0.1; cam.snap = true; }
+  else { $("nextUp").innerHTML = "HOW HIGH CAN HE GO?"; restart($("nextUp"), "on"); }
 
   const segs = buildPath(r), timers = [];
+  if (cfg.quick) segs.forEach((sg) => (sg.dur *= 0.5));   // "quick" climb reveal setting
   const final = r.cls === "miss" ? 0 : r.score > 100 ? MYTHIC_H : r.score;
   let i = 0, from = 0, segStart = 0, lastTick = 0, lastFrame = "", lastBeat = 0, prevNow = 0;
   let tenseOn = false, tenseStart = 0, tenseDur = 1, stopRiser = null;
@@ -1607,7 +1753,7 @@ function startClimb(r) {
     setMeter(r.cls === "miss" ? 0 : final, r.tier.color);
     const wait = reveal(r);
     impactEffects(r);
-    timers.push(setTimeout(() => showCard(r), wait));
+    timers.push(setTimeout(() => showCard(r), cfg.quick ? wait * 0.65 : wait));
   };
 
   me.update = (now) => {
@@ -1660,8 +1806,8 @@ function startClimb(r) {
   };
   climb = me;
 
-  timers.push(setTimeout(() => { cam.ease = 0.075; tone(900, 140, 0.55, 0.018, "triangle"); }, 450));
-  timers.push(setTimeout(() => { if (me.phase === "intro") { me.phase = "climbing"; $("nextUp").classList.remove("on"); } }, 1300));
+  if (!cfg.quick) timers.push(setTimeout(() => { cam.ease = 0.075; tone(900, 140, 0.55, 0.018, "triangle"); }, 450));
+  timers.push(setTimeout(() => { if (me.phase === "intro") { me.phase = "climbing"; $("nextUp").classList.remove("on"); } }, cfg.quick ? 200 : 1300));
   if (!stageRunning) { stageRunning = true; requestAnimationFrame(stageFrame); }
 }
 
@@ -1684,14 +1830,14 @@ function impactEffects(r) {
   const ti = tierIndex(r.tier), brag = ti >= 3 ? r.tier.name.toUpperCase() + "! " + r.tier.odds.toUpperCase() : null;
   if (r.tier === MYTHIC) {
     flash("rgba(255,224,102,.75)");
-    if (!reduceMotion) restart(cv, "quake");
+    if (cfg.shake) restart(cv, "quake");
     burst("rare", 110, undefined, undefined, 2.6);
     for (let k = 0; k < 4; k++) setTimeout(firework, 150 + k * 260);
   } else if (cls === "miss") {
     flash("rgba(255,107,122,.35)");
   } else if (cls === "rare") {
     flash("rgba(201,167,255,.6)");
-    if (!reduceMotion) restart(cv, "quake");
+    if (cfg.shake) restart(cv, "quake");
     burst("rare", 70, undefined, undefined, 2.2);
   } else if (cls === "unc") {
     flash("rgba(126,232,181,.38)");
@@ -1776,11 +1922,12 @@ $("stage").addEventListener("click", () => { if (climb) climb.skip(); });
 $("howBtn").onclick = () => $("howto").classList.toggle("hidden");
 $("ladder").innerHTML = TIERS.map((t) => `<span style="background:${t.color}">${t.name}<small>${t.odds}</small></span>`).join("");
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || performance.now() - shownAt < 300) return;
+  if (e.key !== "Enter" || performance.now() - shownAt < 300 || !$("settings").classList.contains("hidden")) return;
   if (screen === "climb") { e.preventDefault(); climb.skip(); }
   else if (screen === "result") { e.preventDefault(); nextRound(); }
 });
 
+applySettings();
 addEventListener("resize", resize);
 resize();
 showStart();
